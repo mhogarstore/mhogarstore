@@ -119,6 +119,22 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 .sec-head h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); }
 .sec-head .eyebrow { margin-bottom: 10px; }
 
+/* Dos imágenes en el inicio: izquierda fija, derecha va cambiando */
+.duo .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-bottom: clamp(40px, 6vw, 80px); }
+.duo-pic { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tone-1); }
+.duo-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.duo-pic img { object-fit: cover; }
+.duo-pic .ph { display: grid; place-items: center; }
+.duo-pic .ph svg { width: 55%; height: auto; color: var(--drawing); }
+.duo-slides .slide { opacity: 0; transition: opacity 1.2s ease; }
+.duo-slides .slide.on { opacity: 1; }
+.duo-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 4px; height: auto; inset: auto 0 14px 0; }
+.duo-dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.duo-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); }
+.duo-dots button[aria-current="true"]::before { background: var(--ink); }
+@media (max-width: 600px) { .duo .wrap { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .duo-slides .slide { transition: none; } }
+
 /* Real Estate Boutique */
 .realestate .lead-txt { font-family: var(--f-display); font-size: clamp(1.3rem, 2.2vw, 1.7rem); font-weight: 300; max-width: 34ch; line-height: 1.35; margin: 0 0 16px; }
 
@@ -335,6 +351,13 @@ dialog::backdrop { background: var(--overlay); }
         </div>
       </div>
       <figure class="hero-art" id="heroArt" style="margin:0"></figure>
+    </div>
+  </section>
+
+  <section class="duo" aria-label="Imágenes de la tienda">
+    <div class="wrap">
+      <figure class="duo-pic" id="duoLeft"></figure>
+      <figure class="duo-pic duo-slides" id="duoRight" aria-roledescription="carrusel"></figure>
     </div>
   </section>
 
@@ -677,6 +700,34 @@ dialog::backdrop { background: var(--overlay); }
   function renderAll() { renderNew(); renderGrid(); renderCounts(); }
 
   // ---------- Portada ----------
+  // Sección de dos imágenes. Las fotos se ponen en config.js (portada); sin fotos, dibujos de ejemplo.
+  function duo() {
+    var P = CFG.portada || {};
+    function img(src, i, kind, t) {
+      return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"' + (i != null ? ' class="slide"' : "") + '>'
+        : '<div class="ph' + (i != null ? " slide" : "") + '" style="background:var(--tone-' + t + ')">' + svg(kind) + '</div>';
+    }
+    $("#duoLeft").innerHTML = img(P.izquierda, null, "aparador", 3);
+    var list = (P.derecha && P.derecha.length) ? P.derecha.map(function (src) { return { src: src }; })
+      : [{ kind: "lampara", t: 2 }, { kind: "espejo", t: 4 }, { kind: "butaca", t: 1 }];
+    var box = $("#duoRight");
+    box.innerHTML = list.map(function (x, i) { return img(x.src, i, x.kind, x.t); }).join("") +
+      (list.length > 1 ? '<div class="duo-dots">' + list.map(function (_, i) { return '<button aria-label="Imagen ' + (i + 1) + '" data-slide="' + i + '"></button>'; }).join("") + '</div>' : "");
+    var slides = box.querySelectorAll(".slide"), dots = box.querySelectorAll("[data-slide]"), cur = 0, timer;
+    function show(n) {
+      cur = (n + slides.length) % slides.length;
+      for (var i = 0; i < slides.length; i++) slides[i].classList.toggle("on", i === cur);
+      for (var j = 0; j < dots.length; j++) dots[j].setAttribute("aria-current", j === cur ? "true" : "false");
+    }
+    function start() {
+      clearInterval(timer);
+      if (slides.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        timer = setInterval(function () { show(cur + 1); }, P.segundos ? P.segundos * 1000 : 5000);
+    }
+    box.addEventListener("click", function (e) { var d = e.target.closest("[data-slide]"); if (d) { show(+d.dataset.slide); start(); } });
+    show(0); start();
+  }
+
   function hero() {
     var it = ITEMS.filter(function (x) { return !x.sold && x.photos.length; })[0] || ITEMS.filter(function (x) { return !x.sold; })[0];
     if (!it) { $("#heroArt").innerHTML = svg("aparador"); return; }
@@ -890,10 +941,11 @@ dialog::backdrop { background: var(--overlay); }
   if (LIVE) {
     $("#grid").innerHTML = '<p class="loading">Cargando piezas…</p>';
     $("#newRow").innerHTML = "";
+    duo();
     loadCatalog().then(function () { hero(); renderAll(); }, function () {
       $("#grid").innerHTML = '<p class="loading">No hemos podido cargar el catálogo. Recarga la página en unos segundos.</p>';
     });
-  } else { hero(); renderAll(); }
+  } else { duo(); hero(); renderAll(); }
 })();
 </script>
 </body>

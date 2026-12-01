@@ -1,0 +1,1 @@
+Fotos de la sección de dos imágenes del inicio. Se eligen en public/config.js (portada).

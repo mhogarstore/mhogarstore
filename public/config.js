@@ -6,5 +6,12 @@ window.MHOGAR = {
   supabaseAnonKey: "sb_publishable_19BaJAqsnMYMfFlm61W0MA_YuJnGxCB",  // Supabase → Project Settings → API Keys → Publishable key (sb_publishable_…) o la anon antigua
   whatsapp: "34600000000",  // número con prefijo de país, sin espacios ni +
   shipCost: 25,             // € de envío a domicilio (igual que SHIP_COST_CENTS / 100)
-  shipFreeFrom: 80          // € a partir de los que el envío es gratis (igual que SHIP_FREE_FROM_CENTS / 100)
+  shipFreeFrom: 80,         // € a partir de los que el envío es gratis (igual que SHIP_FREE_FROM_CENTS / 100)
+  // Sección de dos imágenes del inicio. Las fotos van en public/img/inicio/.
+  // Sin fotos, se ven dibujos de ejemplo.
+  portada: {
+    izquierda: "",          // foto fija, p. ej. "img/inicio/izquierda.jpg"
+    derecha: [],            // fotos que van cambiando, p. ej. ["img/inicio/derecha-1.jpg", "img/inicio/derecha-2.jpg"]
+    segundos: 5             // tiempo que se ve cada foto
+  }
 };
