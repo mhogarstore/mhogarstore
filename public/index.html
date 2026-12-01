@@ -121,7 +121,7 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 
 /* Dos imágenes en el inicio: izquierda fija, derecha va cambiando */
 .duo .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-bottom: clamp(40px, 6vw, 80px); }
-.duo-pic { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tone-1); }
+.duo-pic { position: relative; margin: 0; aspect-ratio: 2 / 3; overflow: hidden; background: var(--tone-1); }
 .duo-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .duo-pic img { object-fit: cover; }
 .duo-pic .ph { display: grid; place-items: center; }
@@ -704,7 +704,9 @@ dialog::backdrop { background: var(--overlay); }
   function duo() {
     var P = CFG.portada || {};
     function img(src, i, kind, t) {
-      return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"' + (i != null ? ' class="slide"' : "") + '>'
+      var set = src && src.srcset;  // admite "foto.jpg" o { src: "foto.jpg", srcset: "foto-800.jpg 800w, …" }
+      if (set) src = src.src;
+      return src ? '<img src="' + esc(src) + '"' + (set ? ' srcset="' + esc(set) + '" sizes="(max-width: 1280px) 50vw, 620px"' : "") + ' alt="" loading="lazy" decoding="async"' + (i != null ? ' class="slide"' : "") + '>'
         : '<div class="ph' + (i != null ? " slide" : "") + '" style="background:var(--tone-' + t + ')">' + svg(kind) + '</div>';
     }
     $("#duoLeft").innerHTML = img(P.izquierda, null, "aparador", 3);

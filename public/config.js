@@ -10,7 +10,10 @@ window.MHOGAR = {
   // Sección de dos imágenes del inicio. Las fotos van en public/img/inicio/.
   // Sin fotos, se ven dibujos de ejemplo.
   portada: {
-    izquierda: "",          // foto fija, p. ej. "img/inicio/izquierda.jpg"
+    izquierda: {            // foto fija (varios tamaños: el navegador baja el que necesita)
+      src: "img/inicio/izquierda-1600.jpg",
+      srcset: "img/inicio/izquierda-800.jpg 800w, img/inicio/izquierda-1200.jpg 1200w, img/inicio/izquierda-1600.jpg 1600w, img/inicio/izquierda-2400.jpg 2400w"
+    },
     derecha: [],            // fotos que van cambiando, p. ej. ["img/inicio/derecha-1.jpg", "img/inicio/derecha-2.jpg"]
     segundos: 5             // tiempo que se ve cada foto
   }
