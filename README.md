@@ -44,6 +44,7 @@ Todas las cuentas deben estar **a nombre de la clienta**.
    insert into admins (email) values ('correo-de-la-clienta@ejemplo.com');
    ```
 4. Opcional, para probar: ejecutar `supabase/seed-ejemplo.sql`.
+   Si la base de datos se creó antes de diciembre de 2026, ejecutar también `supabase/migracion-marcas.sql` (añade la marca de cada pieza).
 5. Ir a **Authentication → Users → Add user → Create new user**: el mismo correo y una contraseña. Con esto entra al panel.
 6. Ir a **Authentication → URL Configuration**:
    - Site URL: `https://mhogarstore.com` (o el dominio que sea).

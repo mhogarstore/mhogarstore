@@ -42,6 +42,7 @@ create table items (
   dimensions      text,                      -- 'an 180 × fo 45 × al 78 cm'
   material        text,
   era             text,                      -- 'Años 60'
+  brand           text,                      -- 'Thonet' (opcional)
   description     text,
   status          item_status not null default 'borrador',
   reserved_until  timestamptz,               -- reserva temporal mientras se paga
@@ -137,7 +138,8 @@ select
     (select json_agg(json_build_object('path', p.path, 'alt', p.alt) order by p.position)
        from item_photos p where p.item_id = i.id),
     '[]'::json
-  ) as photos
+  ) as photos,
+  i.brand
 from items i
 where i.status <> 'borrador'
   and (i.status <> 'vendido' or i.sold_at > now() - interval '60 days');  -- las vendidas se ven 60 días

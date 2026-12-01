@@ -272,6 +272,7 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
             '<label class="f" for="iPrice">Precio (€)<input id="iPrice" required inputmode="decimal" value="' + fromCents(it.price_cents) + '" placeholder="420"></label>' +
             '<label class="f" for="iWas">Precio anterior (€), si está rebajada<input id="iWas" inputmode="decimal" value="' + fromCents(it.was_price_cents) + '"></label>' +
             '<label class="f full" for="iDim">Medidas<input id="iDim" value="' + esc(it.dimensions) + '" placeholder="an 180 × fo 45 × al 78 cm"></label>' +
+            '<label class="f" for="iBrand">Marca<input id="iBrand" maxlength="60" value="' + esc(it.brand) + '" placeholder="Thonet"></label>' +
             '<label class="f" for="iMat">Material<input id="iMat" value="' + esc(it.material) + '" placeholder="Teca"></label>' +
             '<label class="f" for="iEra">Época<input id="iEra" value="' + esc(it.era) + '" placeholder="Años 60"></label>' +
             '<label class="f full" for="iDesc">Descripción<textarea id="iDesc" placeholder="Qué es, cómo está y qué marcas de uso tiene.">' + esc(it.description) + '</textarea></label>' +
@@ -349,6 +350,8 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
       material: $("#iMat").value.trim() || null, era: $("#iEra").value.trim() || null,
       description: $("#iDesc").value.trim() || null, status: $("#iStatus").value
     };
+    var brand = $("#iBrand").value.trim();
+    if (brand || it.brand != null) row.brand = brand || null;  // sin la columna aún creada, no la mandamos
     if (row.status === "vendido" && it.status !== "vendido") row.sold_at = new Date().toISOString();
     if (row.status !== "reservado") row.reserved_until = null;
     var btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Guardando…";

@@ -118,6 +118,13 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 .sec-head h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); }
 .sec-head .eyebrow { margin-bottom: 10px; }
 
+/* Marcas */
+.brand-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); column-gap: 24px; border-top: 1px solid var(--line); }
+.brand-list button { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 20px 0; cursor: pointer; color: inherit; text-align: left; font-family: var(--f-display); font-size: 1.3rem; font-weight: 300; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.brand-list button sup { font-family: var(--f-mono); font-size: .68rem; color: var(--muted); }
+.brand-list button:hover span { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.brand-list .muted { grid-column: 1 / -1; padding-top: 20px; }
+
 /* Tarjetas de pieza */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 44px 24px; }
 .row4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
@@ -268,6 +275,7 @@ dialog::backdrop { background: var(--overlay); }
       </button>
       <nav class="nav" aria-label="Principal">
         <a href="#tienda">Tienda</a>
+        <a href="#marcas">Marcas</a>
         <a href="#novedades">Recién llegado</a>
         <a href="#nosotros">Nosotros</a>
         <a href="#visitanos">Visítanos</a>
@@ -298,6 +306,7 @@ dialog::backdrop { background: var(--overlay); }
   <div class="mobile-nav" id="mobileNav" hidden>
     <div class="wrap">
       <a href="#tienda">Tienda</a>
+      <a href="#marcas">Marcas</a>
       <a href="#novedades">Recién llegado</a>
       <a href="#nosotros">Nosotros</a>
       <a href="#visitanos">Visítanos</a>
@@ -330,6 +339,15 @@ dialog::backdrop { background: var(--overlay); }
         <a class="link small" href="#tienda" id="seeAllNew">Ver todo</a>
       </div>
       <div class="row4" id="newRow"></div>
+    </div>
+  </section>
+
+  <section class="block brands" id="marcas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Firmas</p><h2>Marcas</h2></div>
+      </div>
+      <div class="brand-list" id="brandList"></div>
     </div>
   </section>
 
@@ -472,21 +490,21 @@ dialog::backdrop { background: var(--overlay); }
   function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); }
 
   var ITEMS = [
-    { ref: "0148", title: "Aparador de teca de tres puertas", cat: "muebles", art: "aparador", price: 420, cond: "muy", size: "an 180 × fo 45 × al 78 cm", mat: "Teca y chapa de teca", era: "Años 60", tone: 3, days: 0, desc: "Aparador escandinavo con tiradores tallados en la propia madera. Interior con balda regulable. Una pequeña marca en la tapa, tratada con aceite." },
+    { ref: "0148", brand: "G-Plan", title: "Aparador de teca de tres puertas", cat: "muebles", art: "aparador", price: 420, cond: "muy", size: "an 180 × fo 45 × al 78 cm", mat: "Teca y chapa de teca", era: "Años 60", tone: 3, days: 0, desc: "Aparador escandinavo con tiradores tallados en la propia madera. Interior con balda regulable. Una pequeña marca en la tapa, tratada con aceite." },
     { ref: "0147", title: "Lámpara de pie de latón", cat: "iluminacion", art: "lampara", price: 135, cond: "muy", size: "al 160 cm · Ø pantalla 38 cm", mat: "Latón y lino", era: "Años 70", tone: 1, days: 1, desc: "Pantalla de lino nueva y cableado revisado por un electricista. Casquillo E27." },
-    { ref: "0146", title: "Silla de bistró de madera curvada", cat: "muebles", art: "silla", price: 65, was: 85, cond: "bueno", size: "an 42 × fo 50 × al 86 cm · asiento a 46 cm", mat: "Haya curvada y rejilla", era: "Años 50", tone: 2, days: 1, desc: "Rejilla del asiento rehecha a mano. Tiene marcas de uso en las patas que hemos querido conservar." },
+    { ref: "0146", brand: "Thonet", title: "Silla de bistró de madera curvada", cat: "muebles", art: "silla", price: 65, was: 85, cond: "bueno", size: "an 42 × fo 50 × al 86 cm · asiento a 46 cm", mat: "Haya curvada y rejilla", era: "Años 50", tone: 2, days: 1, desc: "Rejilla del asiento rehecha a mano. Tiene marcas de uso en las patas que hemos querido conservar." },
     { ref: "0145", title: "Jarrón de cerámica esmaltada", cat: "decoracion", art: "jarron", price: 38, cond: "nuevo", size: "al 32 × Ø 18 cm", mat: "Cerámica de Manises", era: "Años 80", tone: 4, days: 2, desc: "Esmalte verde con chorreado irregular. Sin desconchones." },
     { ref: "0144", title: "Butaca tapizada en bouclé", cat: "muebles", art: "butaca", price: 290, cond: "muy", size: "an 78 × fo 74 × al 72 cm", mat: "Estructura de pino, tapizado nuevo", era: "Años 60", tone: 1, days: 3, desc: "Retapizada en bouclé crudo con espuma nueva. Estructura sólida, sin holguras." },
     { ref: "0143", title: "Cómoda de cuatro cajones", cat: "muebles", art: "comoda", price: 240, cond: "bueno", size: "an 90 × fo 46 × al 104 cm", mat: "Pino macizo", era: "Años 40", tone: 3, days: 4, desc: "Cajones con guías de madera que corren bien. Lijada y encerada. Se aprecian marcas antiguas en los laterales." },
     { ref: "0142", title: "Espejo ovalado con marco dorado", cat: "decoracion", art: "espejo", price: 95, cond: "muy", size: "an 52 × al 78 cm", mat: "Madera dorada y luna biselada", era: "Principios s. XX", tone: 2, days: 5, desc: "Luna original con ligera pátina en el borde inferior. Marco consolidado. Lleva colgador nuevo." },
-    { ref: "0141", title: "Lámpara de sobremesa de cerámica", cat: "iluminacion", art: "lamparita", price: 58, cond: "nuevo", size: "al 48 cm · Ø pantalla 30 cm", mat: "Cerámica y algodón", era: "Años 70", tone: 4, days: 6, desc: "Base de cerámica color arena. Pantalla de algodón nueva. Interruptor en el cable." },
+    { ref: "0141", brand: "Fase", title: "Lámpara de sobremesa de cerámica", cat: "iluminacion", art: "lamparita", price: 58, cond: "nuevo", size: "al 48 cm · Ø pantalla 30 cm", mat: "Cerámica y algodón", era: "Años 70", tone: 4, days: 6, desc: "Base de cerámica color arena. Pantalla de algodón nueva. Interruptor en el cable." },
     { ref: "0140", title: "Mesa de comedor de roble", cat: "muebles", art: "mesa", price: 380, cond: "bueno", size: "an 160 × fo 85 × al 75 cm", mat: "Roble macizo", era: "Años 50", tone: 1, days: 8, desc: "Caben seis personas. Tablero lijado y barnizado al agua. Las patas tienen golpes de uso, todo estable.", sold: true },
-    { ref: "0139", title: "Juego de café de porcelana", cat: "menaje", art: "vajilla", price: 45, cond: "muy", size: "6 tazas, 6 platos, cafetera, azucarero", mat: "Porcelana de Bidasoa", era: "Años 60", tone: 2, days: 9, desc: "Completo. Una taza con un pequeño desgaste en el filo dorado." },
+    { ref: "0139", brand: "Bidasoa", title: "Juego de café de porcelana", cat: "menaje", art: "vajilla", price: 45, cond: "muy", size: "6 tazas, 6 platos, cafetera, azucarero", mat: "Porcelana de Bidasoa", era: "Años 60", tone: 2, days: 9, desc: "Completo. Una taza con un pequeño desgaste en el filo dorado." },
     { ref: "0138", title: "Manta de lana a cuadros", cat: "textil", art: "manta", price: 42, cond: "muy", size: "130 × 180 cm", mat: "Lana virgen", era: "Años 70", tone: 3, days: 10, desc: "Lavada en seco. Flecos en los dos extremos. Sin polilla ni manchas." },
     { ref: "0137", title: "Taburete de tres patas", cat: "muebles", art: "banco", price: 48, cond: "bueno", size: "Ø 34 × al 46 cm", mat: "Olmo", era: "Años 30", tone: 4, days: 11, desc: "Taburete rústico de una pieza. Asiento muy gastado por el uso, con mucho carácter." },
     { ref: "0136", title: "Grabado enmarcado de paisaje", cat: "decoracion", art: "cuadro", price: 70, cond: "muy", size: "an 46 × al 58 cm", mat: "Grabado sobre papel, marco de nogal", era: "Años 50", tone: 1, days: 12, desc: "Firmado a lápiz. Cristal nuevo y trasera sellada.", sold: true },
     { ref: "0135", title: "Estantería abierta de cinco baldas", cat: "muebles", art: "estanteria", price: 210, was: 260, cond: "bueno", size: "an 90 × fo 30 × al 180 cm", mat: "Haya", era: "Años 70", tone: 2, days: 14, desc: "Se entrega montada. Una balda con una mancha clara de agua en el fondo." },
-    { ref: "0134", title: "Vajilla de loza de 18 piezas", cat: "menaje", art: "vajilla", price: 60, cond: "bueno", size: "6 llanos, 6 hondos, 6 de postre", mat: "Loza de Sargadelos", era: "Años 80", tone: 4, days: 16, desc: "Dos platos con pequeños saltados en el borde. El resto perfecto." },
+    { ref: "0134", brand: "Sargadelos", title: "Vajilla de loza de 18 piezas", cat: "menaje", art: "vajilla", price: 60, cond: "bueno", size: "6 llanos, 6 hondos, 6 de postre", mat: "Loza de Sargadelos", era: "Años 80", tone: 4, days: 16, desc: "Dos platos con pequeños saltados en el borde. El resto perfecto." },
     { ref: "0133", title: "Cojines de lino lavado (pareja)", cat: "textil", art: "manta", price: 34, cond: "nuevo", size: "45 × 45 cm cada uno", mat: "Lino y relleno de plumón", era: "Actual", tone: 3, days: 18, desc: "Funda con cremallera oculta. Lavables a 30 °C." }
   ];
   ITEMS.forEach(function (it) { it.id = it.ref; it.date = daysAgo(it.days); it.photos = []; });
@@ -507,7 +525,7 @@ dialog::backdrop { background: var(--overlay); }
     return {
       id: r.id, ref: r.ref, title: r.title, cat: r.category_id, art: ART_BY_CAT[r.category_id],
       price: r.price_cents / 100, was: r.was_price_cents ? r.was_price_cents / 100 : null,
-      cond: r.condition, size: r.dimensions || "", mat: r.material || "", era: r.era || "", desc: r.description || "",
+      cond: r.condition, brand: r.brand || "", size: r.dimensions || "", mat: r.material || "", era: r.era || "", desc: r.description || "",
       tone: (i % 4) + 1, days: days, date: r.created_at, sold: r.status === "vendido", reserved: r.status === "reservado",
       photos: (r.photos || []).map(function (p) { return { src: photoUrl(p.path), alt: p.alt || r.title }; })
     };
@@ -559,7 +577,7 @@ dialog::backdrop { background: var(--overlay); }
   function priceHtml(it) { return (it.was ? "<s>" + EUR.format(it.was) + "</s>" : "") + EUR.format(it.price); }
 
   // ---------- Estado de la vista ----------
-  var state = { cat: "", cond: "", sort: "new", avail: false, q: "", onlyFavs: false };
+  var state = { cat: "", brand: "", cond: "", sort: "new", avail: false, q: "", onlyFavs: false };
 
   function card(it) {
     var fav = favs.indexOf(it.id) > -1;
@@ -582,7 +600,17 @@ dialog::backdrop { background: var(--overlay); }
     }).join("");
     $("#chips").innerHTML = [{ id: "", name: "Todo" }].concat(CATS).map(function (c) {
       return '<button class="chip" data-chip="' + c.id + '" aria-pressed="' + (state.cat === c.id && !state.onlyFavs) + '">' + c.name + '</button>';
-    }).join("") + (state.onlyFavs ? '<button class="chip" aria-pressed="true" data-chip="__favs">Guardados</button>' : "");
+    }).join("") + (state.onlyFavs ? '<button class="chip" aria-pressed="true" data-chip="__favs">Guardados</button>' : "") +
+      (state.brand && !state.onlyFavs ? '<button class="chip" aria-pressed="true" data-brand="" aria-label="Quitar filtro de marca ' + esc(state.brand) + '">' + esc(state.brand) + ' ×</button>' : "");
+  }
+
+  function renderBrands() {
+    var counts = {};
+    ITEMS.forEach(function (x) { if (x.brand && !x.sold) counts[x.brand] = (counts[x.brand] || 0) + 1; });
+    var names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b, "es"); });
+    $("#brandList").innerHTML = names.length ? names.map(function (b) {
+      return '<button data-brand="' + esc(b) + '"><span>' + esc(b) + '</span><sup>' + counts[b] + '</sup></button>';
+    }).join("") : '<p class="muted">Muy pronto verás aquí las marcas de nuestras piezas.</p>';
   }
 
   function renderNew() {
@@ -595,9 +623,10 @@ dialog::backdrop { background: var(--overlay); }
     var list = ITEMS.filter(function (it) {
       if (state.onlyFavs && favs.indexOf(it.id) < 0) return false;
       if (!state.onlyFavs && state.cat && it.cat !== state.cat) return false;
+      if (!state.onlyFavs && state.brand && it.brand !== state.brand) return false;
       if (state.cond && it.cond !== state.cond) return false;
       if (state.avail && it.sold) return false;
-      if (q && norm(it.title + " " + it.mat + " " + it.era + " " + catName(it.cat)).indexOf(q) < 0) return false;
+      if (q && norm(it.title + " " + (it.brand || "") + " " + it.mat + " " + it.era + " " + catName(it.cat)).indexOf(q) < 0) return false;
       return true;
     });
     list.sort(function (a, b) {
@@ -606,11 +635,12 @@ dialog::backdrop { background: var(--overlay); }
       if (state.sort === "desc") return b.price - a.price;
       return a.days - b.days;
     });
-    $("#shopTitle").textContent = state.onlyFavs ? "Tus guardados" : (state.q ? "Resultados para «" + state.q + "»" : (catName(state.cat) || "Toda la tienda"));
+    $("#shopTitle").textContent = state.onlyFavs ? "Tus guardados" : (state.q ? "Resultados para «" + state.q + "»" : (state.brand ? [catName(state.cat), state.brand].filter(Boolean).join(" · ") : (catName(state.cat) || "Toda la tienda")));
     $("#resultN").textContent = list.length + (list.length === 1 ? " pieza" : " piezas");
     $("#grid").innerHTML = list.length ? list.map(card).join("") :
       '<div class="empty" style="grid-column:1/-1"><p>' + (state.onlyFavs ? "Todavía no has guardado ninguna pieza. Pulsa el corazón de una ficha para guardarla." : "No hay piezas con estos filtros.") + '</p><button class="btn btn-line" id="clearF">Ver toda la tienda</button></div>';
     renderCats();
+    renderBrands();
   }
 
   function renderCounts() {
@@ -665,6 +695,7 @@ dialog::backdrop { background: var(--overlay); }
         '<p class="desc">' + esc(it.desc) + '</p>' +
         '<dl class="specs"><dt>Estado</dt><dd>' + CONDS[it.cond] + '</dd>' +
           (it.size ? '<dt>Medidas</dt><dd class="mono">' + esc(it.size) + '</dd>' : "") +
+          (it.brand ? '<dt>Marca</dt><dd>' + esc(it.brand) + '</dd>' : "") +
           (it.mat ? '<dt>Material</dt><dd>' + esc(it.mat) + '</dd>' : "") +
           (it.era ? '<dt>Época</dt><dd>' + esc(it.era) + '</dd>' : "") + '</dl>' +
         buy +
@@ -788,12 +819,13 @@ dialog::backdrop { background: var(--overlay); }
 
   // ---------- Eventos de página ----------
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-open], [data-fav], [data-cat], [data-chip], #clearF, [data-copy]"); if (!t) return;
+    var t = e.target.closest("[data-open], [data-fav], [data-cat], [data-brand], [data-chip], #clearF, [data-copy]"); if (!t) return;
     if (t.dataset.fav) { e.stopPropagation(); toggleFav(t.dataset.fav); }
     else if (t.dataset.open) openItem(t.dataset.open);
+    else if (t.dataset.brand != null) { state.brand = t.dataset.brand; state.cat = ""; state.onlyFavs = false; renderGrid(); $("#tienda").scrollIntoView(); }
     else if (t.dataset.cat != null) { state.cat = t.dataset.cat; state.onlyFavs = false; renderGrid(); $("#tienda").scrollIntoView(); }
     else if (t.dataset.chip != null) { if (t.dataset.chip !== "__favs") { state.cat = t.dataset.chip; state.onlyFavs = false; } renderGrid(); }
-    else if (t.id === "clearF") { state = { cat: "", cond: "", sort: state.sort, avail: false, q: "", onlyFavs: false }; $("#cond").value = ""; $("#avail").checked = false; $("#q").value = ""; renderGrid(); }
+    else if (t.id === "clearF") { state = { cat: "", brand: "", cond: "", sort: state.sort, avail: false, q: "", onlyFavs: false }; $("#cond").value = ""; $("#avail").checked = false; $("#q").value = ""; renderGrid(); }
     else if (t.dataset.copy) copy(t.dataset.copy);
   });
   $("#cond").addEventListener("change", function (e) { state.cond = e.target.value; renderGrid(); });
