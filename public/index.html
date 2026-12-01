@@ -12,36 +12,24 @@
 /* Layout: catálogo de galería. Mucho aire, una columna de texto estrecha, rejilla de piezas sobre fondos tonales,
    la referencia y las medidas de cada pieza en tipografía de inventario. */
 :root {
-  --bg: #f4f4f1;          /* papel de piedra, ligeramente verdoso */
-  --surface: #fbfbf9;
-  --ink: #1e1f1c;
-  --muted: #6b6d66;
-  --line: #d9dad3;
-  --accent: #4a5a45;      /* verde salvia oscuro */
-  --accent-ink: #f4f4f1;
-  --sold: #9a5b46;
-  --tone-1: #e6e6df; --tone-2: #e2e4dc; --tone-3: #e9e5dd; --tone-4: #dfe2df;
-  --drawing: #3a3c36;
-  --overlay: rgba(30,31,28,.38);
+  /* Fondo negro para todos (no depende del modo claro/oscuro del dispositivo) */
+  --bg: #0c0c0b;
+  --surface: #151514;
+  --ink: #ecece6;
+  --muted: #a3a59c;
+  --line: #2a2b27;
+  --accent: #a9bb9f;      /* verde salvia claro */
+  --accent-ink: #0c0c0b;
+  --sold: #d9957c;
+  --tone-1: #1b1c19; --tone-2: #191c1a; --tone-3: #1e1c19; --tone-4: #1a1c1b;
+  --drawing: #c9cbc2;
+  --overlay: rgba(0,0,0,.6);
+  color-scheme: dark;
   --f-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --f-body: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --gutter-l: max(16px, env(safe-area-inset-left, 0px));
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #151614; --surface: #1c1d1a; --ink: #e9e9e3; --muted: #9c9e95; --line: #2e302b;
-    --accent: #a9bb9f; --accent-ink: #151614; --sold: #d9957c;
-    --tone-1: #22231f; --tone-2: #1f2320; --tone-3: #25231f; --tone-4: #202322;
-    --drawing: #c9cbc2; --overlay: rgba(0,0,0,.55); color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #151614; --surface: #1c1d1a; --ink: #e9e9e3; --muted: #9c9e95; --line: #2e302b;
-  --accent: #a9bb9f; --accent-ink: #151614; --sold: #d9957c;
-  --tone-1: #22231f; --tone-2: #1f2320; --tone-3: #25231f; --tone-4: #202322;
-  --drawing: #c9cbc2; --overlay: rgba(0,0,0,.55); color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
