@@ -14,7 +14,11 @@ window.MHOGAR = {
       src: "img/inicio/izquierda-1600.jpg",
       srcset: "img/inicio/izquierda-800.jpg 800w, img/inicio/izquierda-1200.jpg 1200w, img/inicio/izquierda-1600.jpg 1600w, img/inicio/izquierda-2400.jpg 2400w"
     },
-    derecha: [],            // fotos que van cambiando, p. ej. ["img/inicio/derecha-1.jpg", "img/inicio/derecha-2.jpg"]
+    derecha: [              // fotos que van cambiando, en este orden
+      { src: "img/inicio/derecha-1-1600.jpg", srcset: "img/inicio/derecha-1-800.jpg 800w, img/inicio/derecha-1-1200.jpg 1200w, img/inicio/derecha-1-1600.jpg 1600w, img/inicio/derecha-1-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-2-1600.jpg", srcset: "img/inicio/derecha-2-800.jpg 800w, img/inicio/derecha-2-1200.jpg 1200w, img/inicio/derecha-2-1600.jpg 1600w, img/inicio/derecha-2-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-3-1600.jpg", srcset: "img/inicio/derecha-3-800.jpg 800w, img/inicio/derecha-3-1200.jpg 1200w, img/inicio/derecha-3-1600.jpg 1600w, img/inicio/derecha-3-2400.jpg 2400w" }
+    ],
     segundos: 5             // tiempo que se ve cada foto
   }
 };

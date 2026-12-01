@@ -130,8 +130,8 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 .duo-slides .slide.on { opacity: 1; }
 .duo-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 4px; height: auto; inset: auto 0 14px 0; }
 .duo-dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.duo-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); }
-.duo-dots button[aria-current="true"]::before { background: var(--ink); }
+.duo-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,.45); }
+.duo-dots button[aria-current="true"]::before { background: #fff; }
 @media (max-width: 600px) { .duo .wrap { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .duo-slides .slide { transition: none; } }
 
