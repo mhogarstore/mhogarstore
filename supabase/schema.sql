@@ -24,7 +24,9 @@ insert into categories (id, name, is_bulky, position) values
   ('iluminacion', 'Iluminación', false, 2),
   ('decoracion',  'Decoración',  false, 3),
   ('menaje',      'Menaje',      false, 4),
-  ('textil',      'Textil',      false, 5);
+  ('textil',      'Textil',      false, 5),
+  ('cesteria',    'Cestería',    false, 6),
+  ('cereria',     'Cerería',     false, 7);
 
 -- ---------------------------------------------------------------------------
 -- Piezas (cada pieza es única: no hay stock, solo estado)

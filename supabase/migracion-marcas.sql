@@ -1,5 +1,12 @@
--- Marcas (diciembre 2026). Ejecutar una vez en Supabase → SQL Editor → New query → Run.
--- Añade la marca a las piezas y la publica en el catálogo de la web.
+-- Marcas y categorías nuevas (diciembre 2026).
+-- Ejecutar una vez en Supabase → SQL Editor → New query → Run.
+-- Añade la marca a las piezas, la publica en el catálogo de la web
+-- y crea las categorías Cestería y Cerería.
+
+insert into categories (id, name, is_bulky, position) values
+  ('cesteria', 'Cestería', false, 6),
+  ('cereria',  'Cerería',  false, 7)
+on conflict (id) do nothing;
 
 alter table items add column if not exists brand text;
 

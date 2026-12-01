@@ -468,6 +468,8 @@ dialog::backdrop { background: var(--overlay); }
     vajilla: '<ellipse cx="100" cy="130" rx="64" ry="18"/><ellipse cx="100" cy="126" rx="40" ry="10"/><path d="M70 100c0 22 60 22 60 0z"/><path d="M130 100c14 0 14 16 0 14"/><path d="M84 80c4-8-4-12 0-20M100 80c4-8-4-12 0-20M116 80c4-8-4-12 0-20"/>',
     manta: '<path d="M40 70h120v70H40z"/><path d="M40 84h120M40 126h120"/><path d="M52 140v16M64 140v16M76 140v16M88 140v16M100 140v16M112 140v16M124 140v16M136 140v16M148 140v16"/>',
     cuadro: '<path d="M44 40h112v120H44z"/><path d="M56 52h88v96H56z"/><path d="M60 136l26-34 18 22 14-14 22 26"/><circle cx="122" cy="74" r="8"/>',
+    cesta: '<path d="M44 92h112l-12 76H56z"/><path d="M50 116h100M53 140h94"/><path d="M76 92l-6 76M100 92v76M124 92l6 76"/><path d="M66 92c0-46 68-46 68 0"/>',
+    vela: '<path d="M80 80h40v92H80z"/><path d="M100 80V66"/><path d="M100 64c-10-12 0-30 0-30s10 18 0 30z"/><path d="M80 98c8 6 14-4 20 2s14 2 20-4"/><path d="M66 172h68"/>',
     estanteria: '<path d="M50 26h100v150H50z"/><path d="M50 64h100M50 102h100M50 140h100"/><path d="M62 64V40h8v24M72 64V44h7v20M84 64V36h9v28"/><path d="M110 102c0-14 22-14 22 0z"/><path d="M64 140v-20h30v20"/>'
   };
   function svg(kind, extraClass) {
@@ -481,11 +483,13 @@ dialog::backdrop { background: var(--overlay); }
     { id: "iluminacion", name: "Iluminación" },
     { id: "decoracion", name: "Decoración" },
     { id: "menaje", name: "Menaje" },
-    { id: "textil", name: "Textil" }
+    { id: "textil", name: "Textil" },
+    { id: "cesteria", name: "Cestería" },
+    { id: "cereria", name: "Cerería" }
   ];
   var CFG = window.MHOGAR || {};
   var LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
-  var ART_BY_CAT = { muebles: "aparador", iluminacion: "lampara", decoracion: "jarron", menaje: "vajilla", textil: "manta" };
+  var ART_BY_CAT = { muebles: "aparador", iluminacion: "lampara", decoracion: "jarron", menaje: "vajilla", textil: "manta", cesteria: "cesta", cereria: "vela" };
   var CONDS = { nuevo: "Como nuevo", muy: "Muy buen estado", bueno: "Buen estado, con marcas de uso" };
   var BIG = { muebles: true };
   function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); }
@@ -506,6 +510,8 @@ dialog::backdrop { background: var(--overlay); }
     { ref: "0136", title: "Grabado enmarcado de paisaje", cat: "decoracion", art: "cuadro", price: 70, cond: "muy", size: "an 46 × al 58 cm", mat: "Grabado sobre papel, marco de nogal", era: "Años 50", tone: 1, days: 12, desc: "Firmado a lápiz. Cristal nuevo y trasera sellada.", sold: true },
     { ref: "0135", title: "Estantería abierta de cinco baldas", cat: "muebles", art: "estanteria", price: 210, was: 260, cond: "bueno", size: "an 90 × fo 30 × al 180 cm", mat: "Haya", era: "Años 70", tone: 2, days: 14, desc: "Se entrega montada. Una balda con una mancha clara de agua en el fondo." },
     { ref: "0134", brand: "Sargadelos", title: "Vajilla de loza de 18 piezas", cat: "menaje", art: "vajilla", price: 60, cond: "bueno", size: "6 llanos, 6 hondos, 6 de postre", mat: "Loza de Sargadelos", era: "Años 80", tone: 4, days: 16, desc: "Dos platos con pequeños saltados en el borde. El resto perfecto." },
+    { ref: "0132", title: "Cesta de mimbre con asas", cat: "cesteria", art: "cesta", price: 28, cond: "muy", size: "Ø 40 × al 30 cm", mat: "Mimbre", era: "Años 70", tone: 2, days: 2, desc: "Trenzado a mano, firme y sin roturas. Perfecta para leña o mantas." },
+    { ref: "0131", title: "Velas de cera de abeja (trío)", cat: "cereria", art: "vela", price: 18, cond: "nuevo", size: "al 10, 15 y 20 cm", mat: "Cera de abeja", era: "Actual", tone: 4, days: 3, desc: "Hechas a mano. Mecha de algodón y aroma suave a miel." },
     { ref: "0133", title: "Cojines de lino lavado (pareja)", cat: "textil", art: "manta", price: 34, cond: "nuevo", size: "45 × 45 cm cada uno", mat: "Lino y relleno de plumón", era: "Actual", tone: 3, days: 18, desc: "Funda con cremallera oculta. Lavables a 30 °C." }
   ];
   ITEMS.forEach(function (it) { it.id = it.ref; it.date = daysAgo(it.days); it.photos = []; });
