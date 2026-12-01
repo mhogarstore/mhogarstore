@@ -295,7 +295,7 @@ dialog::backdrop { background: var(--overlay); }
 
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="mhogarstore, inicio">mhogar<em>store</em></a>
+    <a class="brand" href="/" id="homeLink" aria-label="mhogarstore, ir al inicio">mhogar<em>store</em></a>
     <div class="navwrap">
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
@@ -899,6 +899,20 @@ dialog::backdrop { background: var(--overlay); }
     if (!sb.hidden) $("#q").focus();
   });
   $("#searchClose").addEventListener("click", function () { $("#searchbar").hidden = true; $("#searchBtn").setAttribute("aria-expanded", "false"); });
+  // Logo: vuelve al inicio (arriba del todo, sin filtros ni ventanas abiertas).
+  $("#homeLink").addEventListener("click", function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;  // abrir en pestaña nueva funciona normal
+    e.preventDefault();
+    if (dlg.open) dlg.close();
+    drawer.hidden = true;
+    $("#mobileNav").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false");
+    $("#searchbar").hidden = true; $("#searchBtn").setAttribute("aria-expanded", "false");
+    state = { cat: "", brand: "", cond: "", sort: state.sort, avail: false, q: "", onlyFavs: false };
+    $("#cond").value = ""; $("#avail").checked = false; $("#q").value = "";
+    renderGrid();
+    if (location.hash || location.search) history.replaceState(null, "", "/");
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
   $("#menuBtn").addEventListener("click", function () { var m = $("#mobileNav"); m.hidden = !m.hidden; this.setAttribute("aria-expanded", !m.hidden); });
   $("#mobileNav").addEventListener("click", function (e) { if (e.target.tagName === "A") { this.hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); } });
   $("#favBtn").addEventListener("click", function () { state.onlyFavs = true; renderGrid(); $("#tienda").scrollIntoView(); });
