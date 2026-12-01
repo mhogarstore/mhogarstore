@@ -121,6 +121,10 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 
 /* Dos imágenes en el inicio: izquierda fija, derecha va cambiando */
 .duo .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: clamp(24px, 4vw, 48px) clamp(40px, 6vw, 80px); }
+.duo .wrap { position: relative; }
+.duo-cta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; background: var(--bg); color: var(--ink); text-decoration: none; padding: 16px 44px; font-size: .82rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; border: 1px solid var(--ink); transition: background .2s, color .2s; }
+.duo-cta:hover, .duo-cta:focus-visible { background: var(--ink); color: var(--bg); }
+@media (max-width: 600px) { .duo-cta { padding: 12px 28px; font-size: .74rem; } }
 .duo-pic { position: relative; margin: 0; aspect-ratio: 2 / 3; overflow: hidden; background: var(--tone-1); }
 .duo-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .duo-pic img { object-fit: cover; }
@@ -344,6 +348,7 @@ dialog::backdrop { background: var(--overlay); }
     <div class="wrap">
       <figure class="duo-pic" id="duoLeft"></figure>
       <figure class="duo-pic duo-slides" id="duoRight" aria-roledescription="carrusel"></figure>
+      <a class="duo-cta" href="#tienda">Shop</a>
     </div>
   </section>
 
