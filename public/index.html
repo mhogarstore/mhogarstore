@@ -120,7 +120,7 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 .sec-head .eyebrow { margin-bottom: 10px; }
 
 /* Dos imágenes en el inicio: izquierda fija, derecha va cambiando */
-.duo .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-bottom: clamp(40px, 6vw, 80px); }
+.duo .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: clamp(24px, 4vw, 48px) clamp(40px, 6vw, 80px); }
 .duo-pic { position: relative; margin: 0; aspect-ratio: 2 / 3; overflow: hidden; background: var(--tone-1); }
 .duo-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .duo-pic img { object-fit: cover; }
@@ -339,22 +339,8 @@ dialog::backdrop { background: var(--overlay); }
 </header>
 
 <main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-copy">
-        <span class="eyebrow">Muebles y objetos de segunda mano</span>
-        <h1>Piezas con historia para <em>tu casa</em></h1>
-        <p>Elegimos cada mueble uno a uno, lo revisamos y lo dejamos listo para que siga en uso muchos años más.</p>
-        <div class="actions">
-          <a class="btn" href="#tienda">Ver la tienda</a>
-          <a class="btn btn-line" href="#novedades">Recién llegado</a>
-        </div>
-      </div>
-      <figure class="hero-art" id="heroArt" style="margin:0"></figure>
-    </div>
-  </section>
-
   <section class="duo" aria-label="Imágenes de la tienda">
+    <h1 class="sr">mhogarstore · Muebles y objetos de segunda mano</h1>
     <div class="wrap">
       <figure class="duo-pic" id="duoLeft"></figure>
       <figure class="duo-pic duo-slides" id="duoRight" aria-roledescription="carrusel"></figure>
@@ -706,7 +692,7 @@ dialog::backdrop { background: var(--overlay); }
     function img(src, i, kind, t) {
       var set = src && src.srcset;  // admite "foto.jpg" o { src: "foto.jpg", srcset: "foto-800.jpg 800w, …" }
       if (set) src = src.src;
-      return src ? '<img src="' + esc(src) + '"' + (set ? ' srcset="' + esc(set) + '" sizes="(max-width: 1280px) 50vw, 620px"' : "") + ' alt="" loading="lazy" decoding="async"' + (i != null ? ' class="slide"' : "") + '>'
+      return src ? '<img src="' + esc(src) + '"' + (set ? ' srcset="' + esc(set) + '" sizes="(max-width: 1280px) 50vw, 620px"' : "") + ' alt="" decoding="async"' + (i ? ' loading="lazy"' : "") + (i != null ? ' class="slide"' : "") + '>'
         : '<div class="ph' + (i != null ? " slide" : "") + '" style="background:var(--tone-' + t + ')">' + svg(kind) + '</div>';
     }
     $("#duoLeft").innerHTML = img(P.izquierda, null, "aparador", 3);
@@ -728,14 +714,6 @@ dialog::backdrop { background: var(--overlay); }
     }
     box.addEventListener("click", function (e) { var d = e.target.closest("[data-slide]"); if (d) { show(+d.dataset.slide); start(); } });
     show(0); start();
-  }
-
-  function hero() {
-    var it = ITEMS.filter(function (x) { return !x.sold && x.photos.length; })[0] || ITEMS.filter(function (x) { return !x.sold; })[0];
-    if (!it) { $("#heroArt").innerHTML = svg("aparador"); return; }
-    $("#heroArt").innerHTML = pic(it) +
-      '<figcaption><span class="small">' + esc(it.title) + ' · ' + esc(it.era) + '</span><span class="mono">Ref. ' + it.ref + '</span></figcaption>' +
-      '<button data-open="' + it.id + '" aria-label="Ver ' + esc(it.title) + '"></button>';
   }
 
   // ---------- Ficha ----------
@@ -944,10 +922,10 @@ dialog::backdrop { background: var(--overlay); }
     $("#grid").innerHTML = '<p class="loading">Cargando piezas…</p>';
     $("#newRow").innerHTML = "";
     duo();
-    loadCatalog().then(function () { hero(); renderAll(); }, function () {
+    loadCatalog().then(function () { renderAll(); }, function () {
       $("#grid").innerHTML = '<p class="loading">No hemos podido cargar el catálogo. Recarga la página en unos segundos.</p>';
     });
-  } else { duo(); hero(); renderAll(); }
+  } else { duo(); renderAll(); }
 })();
 </script>
 </body>
