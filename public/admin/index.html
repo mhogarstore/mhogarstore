@@ -157,7 +157,8 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
   var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
   var EUR = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 2, minimumFractionDigits: 0 });
   var CATS = [], tab = "piezas", filter = "activas";
-  var STATUS = { borrador: "Borrador", disponible: "Disponible", reservado: "Reservado", vendido: "Vendido" };
+  var STATUS = { borrador: "Borrador", disponible: "Disponible", reservado: "Reservado", vendido: "Agotado" };
+  var HAS_STOCK = false;   // true cuando ya se ha ejecutado supabase/migracion-diciembre.sql
   var ORDER_STATUS = { pendiente: "Pendiente de pago", pagado: "Pagado", entregado: "Entregado", cancelado: "Cancelado" };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -210,7 +211,10 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
       started = true;
       $("#loginView").hidden = true; $("#appView").hidden = false;
       $("#whoEmail").textContent = session ? session.user.email : "";
-      return sb.from("categories").select("*").order("position").then(function (c) { CATS = c.data || []; render(); });
+      return sb.from("items").select("stock").limit(1).then(function (t) {
+        HAS_STOCK = !t.error;
+        return sb.from("categories").select("*").order("position");
+      }).then(function (c) { CATS = c.data || []; render(); });
     });
   }
 
@@ -228,7 +232,7 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
     var v = $("#view");
     v.innerHTML = '<div class="bar"><h1>Piezas</h1>' +
       '<label class="sr" for="fStatus" hidden>Mostrar</label><select id="fStatus">' +
-      [["activas", "En tienda y borradores"], ["disponible", "Disponibles"], ["borrador", "Borradores"], ["vendido", "Vendidas"], ["todas", "Todas"]].map(function (o) {
+      [["activas", "En tienda y borradores"], ["disponible", "Disponibles"], ["borrador", "Borradores"], ["vendido", "Agotadas"], ["todas", "Todas"]].map(function (o) {
         return '<option value="' + o[0] + '"' + (filter === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") +
       '</select><button class="btn" id="newItem">Nueva pieza</button></div><div class="list" id="itemList"><p class="empty">Cargando…</p></div>';
     $("#fStatus").onchange = function () { filter = this.value; listItems(); };
@@ -245,7 +249,7 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
         return '<div class="row" data-id="' + it.id + '" tabindex="0" role="button">' +
           (ph ? '<img class="thumb" src="' + esc(photoUrl(ph.path)) + '" alt="" loading="lazy">' : '<div class="thumb"></div>') +
           '<div><div class="t">' + esc(it.title) + '</div><div class="mono muted">Ref. ' + it.ref + ' · ' + esc((CATS.filter(function (c) { return c.id === it.category_id; })[0] || {}).name || "") + '</div></div>' +
-          '<div class="price">' + EUR.format(it.price_cents / 100) + '</div>' +
+          '<div class="price">' + EUR.format(it.price_cents / 100) + (HAS_STOCK && it.status !== "borrador" ? '<div class="mono muted">' + it.stock + (it.stock === 1 ? " ud." : " uds.") + '</div>' : "") + '</div>' +
           '<span class="pill ' + st + '">' + STATUS[st] + '</span></div>';
       }).join("");
       el.onclick = function (e) { var row = e.target.closest(".row"); if (row) editItem(row.dataset.id); };
@@ -276,13 +280,14 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
             '<label class="f full" for="iDesc">Descripción<textarea id="iDesc" placeholder="Qué es, materiales, medidas y cuidados.">' + esc(it.description) + '</textarea></label>' +
           '</div>' +
           '<div class="side">' +
-            '<label class="f" for="iStatus">Visibilidad' + sel("iStatus", [["borrador", "Borrador (no se ve en la web)"], ["disponible", "Disponible a la venta"], ["vendido", "Vendida"]].concat(it.status === "reservado" ? [["reservado", "Reservada (pago en curso)"]] : []), it.status) + '</label>' +
+            (HAS_STOCK ? '<label class="f" for="iStock">Unidades en stock<input id="iStock" type="number" min="0" max="9999" step="1" inputmode="numeric" required value="' + (it.stock == null ? 1 : it.stock) + '"></label>' : "") +
+            '<label class="f" for="iStatus">Visibilidad' + sel("iStatus", [["borrador", "Borrador (no se ve en la web)"], ["disponible", "Disponible a la venta"], ["vendido", "Agotado"]].concat(it.status === "reservado" ? [["reservado", "Reservada (pago en curso)"]] : []), it.status) + '</label>' +
             '<div><p class="f" style="margin:0 0 6px">Fotos · la primera es la portada</p><div class="photos" id="photos"></div></div>' +
             '<label class="drop" for="iFiles">Añadir fotos<br><span class="hint">JPG o PNG. Se reducen solas a 1600 px.</span></label>' +
             '<input id="iFiles" type="file" accept="image/*" multiple hidden>' +
             '<div class="actions"><button class="btn" type="submit" id="saveBtn">Guardar</button>' +
             (id ? '<button class="link" type="button" id="delItem">Borrar pieza</button>' : "") + '</div>' +
-            '<p class="hint">Consejo: fotos con luz natural, de frente, de lado y de cualquier marca de uso.</p>' +
+            '<p class="hint">Consejo: fotos con luz natural, de frente, de lado y de los detalles.</p>' +
           '</div>' +
         '</form>';
       $("#back").onclick = listItems;
@@ -350,6 +355,14 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
     };
     var brand = $("#iBrand").value.trim();
     if (brand || it.brand != null) row.brand = brand || null;  // sin la columna aún creada, no la mandamos
+    if (HAS_STOCK) {
+      var stock = Number($("#iStock").value);
+      if (!Number.isInteger(stock) || stock < 0) return toast("Escribe las unidades en stock: 0, 1, 2…");
+      row.stock = stock;
+      // Con unidades vuelve a estar a la venta; sin unidades pasa a agotado.
+      if (stock > 0 && row.status === "vendido") row.status = "disponible";
+      if (stock === 0 && row.status === "disponible") row.status = "vendido";
+    }
     if (row.status === "vendido" && it.status !== "vendido") row.sold_at = new Date().toISOString();
     if (row.status !== "reservado") row.reserved_until = null;
     var btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Guardando…";
@@ -389,7 +402,7 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
   // ---------- Pedidos ----------
   function listOrders() {
     $("#view").innerHTML = '<div class="bar"><h1>Pedidos</h1></div><div id="orders"><p class="empty">Cargando…</p></div>';
-    sb.from("orders").select("*, order_items(title, price_cents)").neq("status", "cancelado").order("created_at", { ascending: false }).limit(200).then(function (r) {
+    sb.from("orders").select("*, order_items(*)").neq("status", "cancelado").order("created_at", { ascending: false }).limit(200).then(function (r) {
       if (r.error) return fail(r.error);
       var el = $("#orders");
       if (!r.data.length) { el.innerHTML = '<p class="empty">Todavía no hay pedidos. Aparecerán aquí en cuanto alguien pague.</p>'; return; }
@@ -397,7 +410,7 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
         var a = o.shipping_address;
         return '<div class="order"><div><h3>Pedido ' + o.number + ' · ' + esc(o.customer_name || "Cliente sin nombre") + '</h3>' +
           '<p class="muted">' + date(o.paid_at || o.created_at) + ' · ' + (o.delivery === "envio" ? "Envío a domicilio" : "Recogida en tienda") + '</p>' +
-          '<ul>' + o.order_items.map(function (l) { return '<li>' + esc(l.title) + ' · ' + EUR.format(l.price_cents / 100) + '</li>'; }).join("") + '</ul>' +
+          '<ul>' + o.order_items.map(function (l) { var q = l.quantity || 1; return '<li>' + (q > 1 ? q + ' × ' : '') + esc(l.title) + ' · ' + EUR.format(l.price_cents * q / 100) + '</li>'; }).join("") + '</ul>' +
           (o.customer_email || o.customer_phone ? '<p class="mono">' + esc([o.customer_email, o.customer_phone].filter(Boolean).join(" · ")) + '</p>' : "") +
           (a ? '<p class="muted">' + esc([a.line1, a.line2, a.postal_code, a.city, a.state].filter(Boolean).join(", ")) + '</p>' : "") +
           '</div><div class="r"><strong>' + EUR.format(o.total_cents / 100) + '</strong><span class="pill ' + o.status + '">' + ORDER_STATUS[o.status] + '</span>' +

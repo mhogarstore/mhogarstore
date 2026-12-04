@@ -1,6 +1,6 @@
 # mhogarstore · tienda online
 
-Web de mhogarstore, tienda de muebles, decoración y objetos para el hogar. Cada ficha es una unidad: cuando alguien la paga, se marca como vendida sola.
+Web de mhogarstore, tienda de muebles, decoración y objetos para el hogar. Cada producto tiene sus unidades en stock: al cobrar se restan solas y, si llegan a 0, sale como agotado.
 
 ## Cómo está hecha
 
@@ -14,9 +14,9 @@ Web de mhogarstore, tienda de muebles, decoración y objetos para el hogar. Cada
 
 Flujo de una compra:
 
-1. El cliente pulsa **Pagar ahora**. `/api/checkout` comprueba que las piezas siguen libres, las **reserva 35 minutos** y crea el pedido con los precios de la base de datos.
+1. El cliente pulsa **Pagar ahora**. `/api/checkout` crea el pedido, comprueba que quedan unidades, las **aparta 35 minutos** y calcula el total con los precios de la base de datos.
 2. El cliente paga en la página segura de Stripe.
-3. Stripe avisa a `/api/stripe-webhook`. El pedido pasa a **pagado** y las piezas a **vendidas**.
+3. Stripe avisa a `/api/stripe-webhook`. El pedido pasa a **pagado** y se resta el stock. Si el pago no se completa, las unidades apartadas vuelven a estar a la venta.
 4. Si el cliente no paga o vuelve atrás, las piezas se liberan.
 
 Sin Supabase configurado, la web funciona en **modo demostración** con piezas de ejemplo.
@@ -38,13 +38,12 @@ Todas las cuentas deben estar **a nombre de la clienta**.
 ### 2. Supabase (base de datos)
 
 1. En supabase.com, crear un proyecto llamado `mhogarstore`, en la región **Europe (Frankfurt o Paris)**. Guardar la contraseña de la base de datos en un sitio seguro.
-2. Ir a **SQL Editor → New query**, pegar `supabase/schema.sql` y pulsar **Run**.
+2. Ir a **SQL Editor → New query**, pegar `supabase/schema.sql` y pulsar **Run**. Después, en otra consulta, pegar `supabase/migracion-diciembre.sql` y pulsar **Run** (marcas, categorías Cestería y Cerería, y stock por producto).
 3. En otra consulta, poner el correo de la clienta y pulsar Run:
    ```sql
    insert into admins (email) values ('correo-de-la-clienta@ejemplo.com');
    ```
 4. Opcional, para probar: ejecutar `supabase/seed-ejemplo.sql`.
-   Si la base de datos se creó antes de diciembre de 2026, ejecutar también `supabase/migracion-marcas.sql` (añade la marca de cada pieza).
 5. Ir a **Authentication → Users → Add user → Create new user**: el mismo correo y una contraseña. Con esto entra al panel.
 6. Ir a **Authentication → URL Configuration**:
    - Site URL: `https://mhogarstore.com` (o el dominio que sea).
@@ -100,7 +99,7 @@ Netlify muestra en ese momento los valores exactos que pide. Si no coinciden con
 Con las claves de prueba, en la web:
 
 - Tarjeta `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
-- Comprobar que la pieza aparece como **Vendida** y que el pedido sale en **Panel → Pedidos**.
+- Comprobar que el stock ha bajado (o que aparece **Agotado** si era la última unidad) y que el pedido sale en **Panel → Pedidos**.
 
 ### 7. Empezar a vender de verdad
 

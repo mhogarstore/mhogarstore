@@ -17,20 +17,38 @@ function int(v, fallback) {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
-// Valida el cuerpo que manda la web: { items: [uuid…], delivery: 'recogida' | 'envio' }
+export const MAX_QTY = 99;
+
+// Valida el cuerpo que manda la web:
+// { items: [{ id: uuid, qty: 2 }, …] | [uuid, …], delivery: 'recogida' | 'envio' }
+// Junta líneas repetidas sumando unidades.
 export function parseCheckoutBody(body) {
   if (!body || typeof body !== "object") return { error: "Petición vacía." };
-  const ids = Array.isArray(body.items) ? [...new Set(body.items.map(String))] : [];
-  if (!ids.length) return { error: "La cesta está vacía." };
-  if (ids.length > MAX_ITEMS) return { error: `Como máximo ${MAX_ITEMS} piezas por pedido.` };
-  if (!ids.every((id) => UUID.test(id))) return { error: "Hay una pieza no válida en la cesta." };
+  const raw = Array.isArray(body.items) ? body.items : [];
+  const qty = new Map();
+  for (const x of raw) {
+    const id = String(x && typeof x === "object" ? x.id : x);
+    const n = x && typeof x === "object" ? Number(x.qty) : 1;
+    if (!UUID.test(id)) return { error: "Hay un producto no válido en la cesta." };
+    if (!Number.isInteger(n) || n < 1) return { error: "Hay una cantidad no válida en la cesta." };
+    qty.set(id, (qty.get(id) || 0) + n);
+  }
+  if (!qty.size) return { error: "La cesta está vacía." };
+  if (qty.size > MAX_ITEMS) return { error: `Como máximo ${MAX_ITEMS} productos distintos por pedido.` };
+  if ([...qty.values()].some((n) => n > MAX_QTY)) return { error: `Como máximo ${MAX_QTY} unidades de cada producto.` };
+  const lines = [...qty].map(([id, q]) => ({ id, qty: q }));
   const delivery = body.delivery === "envio" ? "envio" : "recogida";
-  return { ids, delivery };
+  return { lines, ids: lines.map((l) => l.id), delivery };
+}
+
+// Une los productos de la base de datos con las unidades pedidas.
+export function withQuantities(items, lines) {
+  return lines.map((l) => ({ ...items.find((it) => it.id === l.id), qty: l.qty })).filter((it) => it.price_cents);
 }
 
 // Calcula el pedido SIEMPRE con los precios de la base de datos, nunca con los del navegador.
 export function computeTotals(items, delivery, ship = shippingConfig()) {
-  const subtotal = items.reduce((s, it) => s + it.price_cents, 0);
+  const subtotal = items.reduce((s, it) => s + it.price_cents * (it.qty || 1), 0);
   const shipping = delivery === "envio" && subtotal < ship.freeFrom ? ship.cost : 0;
   return { subtotal, shipping, total: subtotal + shipping };
 }
@@ -49,7 +67,7 @@ export function buildSessionParams({ order, items, delivery, totals, site, now =
     metadata: { order_id: order.id, order_number: String(order.number) },
     payment_intent_data: { metadata: { order_id: order.id, order_number: String(order.number) } },
     line_items: items.map((it) => ({
-      quantity: 1,
+      quantity: it.qty || 1,
       price_data: {
         currency: "eur",
         unit_amount: it.price_cents,

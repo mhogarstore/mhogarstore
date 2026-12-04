@@ -13,8 +13,13 @@ test("rechaza cestas vacías, ids raros y demasiadas piezas", () => {
   assert.ok(parseCheckoutBody({ items: Array.from({ length: 21 }, (_, i) => A.slice(0, -2) + String(i).padStart(2, "0")) }).error);
 });
 
-test("quita duplicados y normaliza la entrega", () => {
-  assert.deepEqual(parseCheckoutBody({ items: [A, A, B], delivery: "dron" }), { ids: [A, B], delivery: "recogida" });
+test("junta líneas repetidas, acepta cantidades y normaliza la entrega", () => {
+  assert.deepEqual(parseCheckoutBody({ items: [A, A, B], delivery: "dron" }),
+    { lines: [{ id: A, qty: 2 }, { id: B, qty: 1 }], ids: [A, B], delivery: "recogida" });
+  assert.deepEqual(parseCheckoutBody({ items: [{ id: A, qty: 3 }, { id: A, qty: 1 }] }).lines, [{ id: A, qty: 4 }]);
+  assert.ok(parseCheckoutBody({ items: [{ id: A, qty: 0 }] }).error);
+  assert.ok(parseCheckoutBody({ items: [{ id: A, qty: 1.5 }] }).error);
+  assert.ok(parseCheckoutBody({ items: [{ id: A, qty: 100 }] }).error);
   assert.equal(parseCheckoutBody({ items: [A], delivery: "envio" }).delivery, "envio");
 });
 
@@ -22,6 +27,7 @@ test("envío: se cobra por debajo del mínimo, gratis desde el mínimo, nunca en
   assert.deepEqual(computeTotals([{ price_cents: 3800 }], "envio", ship), { subtotal: 3800, shipping: 2500, total: 6300 });
   assert.deepEqual(computeTotals([{ price_cents: 8000 }], "envio", ship), { subtotal: 8000, shipping: 0, total: 8000 });
   assert.deepEqual(computeTotals([{ price_cents: 3800 }], "recogida", ship), { subtotal: 3800, shipping: 0, total: 3800 });
+  assert.deepEqual(computeTotals([{ price_cents: 1800, qty: 5 }], "envio", ship), { subtotal: 9000, shipping: 0, total: 9000 });
 });
 
 test("sesión de Stripe con precios de la base de datos y dirección solo si hay envío", () => {
