@@ -26,7 +26,7 @@ window.MHOGAR = {
   // Ejemplo: { nombre: "Thonet", logo: "img/marcas/thonet.png", filosofia: "Dos o tres frases." },
   marcas: [
     { nombre: "Vila Hermanos", logo: "img/marcas/vila-hermanos.svg",
-      filosofia: "" },
+      filosofia: "Perfumistas del hogar desde 1884. Crean fragancias propias para velas decorativas, difusores y sprays de ambiente, elaborados con materias nobles y naturales y con una tradición de calidad que pasa de generación en generación." },
     { nombre: "Cerabella", logo: "https://cerabella.com/wp-content/uploads/2017/04/logo-cerabella.png",
       filosofia: "Velas hechas en Barcelona desde 1862. Lo que empezó como un pequeño obrador de cirios en el Raval sigue, cinco generaciones después, en manos de la misma familia. Su oficio es manual y pausado, y cada vela se cuida en forma, color y perfume." },
     { nombre: "Maison de Vacances", logo: "https://www.maisondevacances.com/wp-content/uploads/2020/01/logo-mdv-150x150.png",
