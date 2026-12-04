@@ -6,27 +6,47 @@ const A = "6f1c2b3a-1111-4a2b-8c3d-000000000001";
 const B = "6f1c2b3a-1111-4a2b-8c3d-000000000002";
 
 // --- Base de datos simulada -------------------------------------------------
-const state = { items: [], orders: [], order_items: [] };
+const state = { items: [], orders: [], order_items: [], catalog: [] };
 function reset() {
   state.items = [
-    { id: A, ref: "0001", title: "Aparador", price_cents: 42000, status: "disponible" },
-    { id: B, ref: "0002", title: "Jarrón", price_cents: 3800, status: "disponible" }
+    { id: A, ref: "0001", title: "Aparador", price_cents: 42000, status: "disponible", stock: 1 },
+    { id: B, ref: "0002", title: "Vela", price_cents: 1800, status: "disponible", stock: 3 }
   ];
   state.orders = []; state.order_items = [];
 }
+const held = (id) => state.order_items
+  .filter((oi) => oi.item_id === id && state.orders.some((o) => o.id === oi.order_id && o.status === "pendiente" && o.hold_until))
+  .reduce((s, oi) => s + oi.quantity, 0);
 const fakeDb = {
-  async rpc(name, { item_ids }) {
-    const rows = state.items.filter((i) => item_ids.includes(i.id));
-    if (name === "reserve_items") {
-      if (rows.length !== item_ids.length || rows.some((r) => r.status !== "disponible")) return { data: [] };
-      rows.forEach((r) => { r.status = "reservado"; r.reserved_until = new Date(Date.now() + 9e5).toISOString(); });
-      return { data: rows };
+  async rpc(name, args) {
+    if (name === "reserve_stock") {
+      const { p_order, p_lines } = args;
+      for (const l of p_lines) {
+        const it = state.items.find((i) => i.id === l.id);
+        if (!it || it.status !== "disponible" || it.stock - held(l.id) < l.qty) return { data: [] };
+      }
+      p_lines.forEach((l) => {
+        const it = state.items.find((i) => i.id === l.id);
+        state.order_items.push({ order_id: p_order, item_id: l.id, title: it.title, price_cents: it.price_cents, quantity: l.qty });
+      });
+      state.orders.find((o) => o.id === p_order).hold_until = "x";
+      return { data: state.items.filter((i) => p_lines.some((l) => l.id === i.id)) };
     }
-    if (name === "release_items") rows.forEach((r) => { if (r.status === "reservado") r.status = "disponible"; });
-    if (name === "mark_items_sold") rows.forEach((r) => { r.status = "vendido"; });
+    if (name === "complete_order") {
+      const o = state.orders.find((x) => x.id === args.p_order);
+      if (!o || o.status !== "pendiente") return { data: false };
+      o.status = "pagado"; o.hold_until = null;
+      state.order_items.filter((oi) => oi.order_id === o.id).forEach((oi) => {
+        const it = state.items.find((i) => i.id === oi.item_id);
+        it.stock = Math.max(it.stock - oi.quantity, 0);
+        if (!it.stock) it.status = "vendido";
+      });
+      return { data: true };
+    }
     return { data: null };
   },
   from(table) {
+    if (table === "catalog") state.catalog = state.items.map((i) => ({ id: i.id, status: i.status, stock: Math.max(i.stock - held(i.id), 0) }));
     const rows = state[table];
     const q = {
       _f: [], _patch: null, _ins: null,
@@ -69,38 +89,44 @@ const hook = (type, extra = {}, sig = "firma-ok") => new Request("http://x/api/s
   body: JSON.stringify({ type, data: { object: { metadata: { order_id: "ord-1" }, payment_status: "paid", customer_details: { email: "c@x.com", name: "Ana", phone: "+34600" }, ...extra } } })
 });
 
-test("pago completo: reserva, cobra con precios del servidor y marca vendido", async () => {
+test("pago completo: aparta unidades, cobra con precios del servidor y resta el stock", async () => {
   reset();
-  const r = await checkout(post({ items: [A, B], delivery: "envio" }));
+  const r = await checkout(post({ items: [{ id: A, qty: 1 }, { id: B, qty: 2 }], delivery: "envio" }));
   assert.equal(r.status, 200);
   assert.equal((await r.json()).url, "https://checkout.stripe.com/c/pay/cs_test_1");
-  assert.deepEqual(state.items.map((i) => i.status), ["reservado", "reservado"]);
-  assert.equal(state.orders[0].total_cents, 45800);           // 420 + 38, envío gratis
+  assert.equal(state.orders[0].total_cents, 45600);           // 420 + 2 × 18, envío gratis
   assert.equal(state.orders[0].stripe_session_id, "cs_test_1");
-  assert.deepEqual(lastParams.line_items.map((l) => l.price_data.unit_amount), [42000, 3800]);
+  assert.deepEqual(lastParams.line_items.map((l) => [l.price_data.unit_amount, l.quantity]), [[42000, 1], [1800, 2]]);
 
-  // Otra persona intenta comprar el jarrón mientras tanto
-  const r2 = await checkout(post({ items: [B] }));
+  // Mientras tanto otra persona pide 2 velas: solo queda 1 libre
+  const r2 = await checkout(post({ items: [{ id: B, qty: 2 }] }));
   assert.equal(r2.status, 409);
+  assert.deepEqual((await r2.json()).unavailable, [{ id: B, available: 1 }]);
+  assert.equal(state.orders[1].status, "cancelado");
+  // …pero 1 vela sí puede
+  assert.equal((await checkout(post({ items: [{ id: B, qty: 1 }] }))).status, 200);
 
   assert.equal((await webhook(hook("checkout.session.completed", {}, "falsa"))).status, 400);
   assert.equal((await webhook(hook("checkout.session.completed"))).status, 200);
   assert.equal(state.orders[0].status, "pagado");
   assert.equal(state.orders[0].customer_email, "c@x.com");
-  assert.deepEqual(state.items.map((i) => i.status), ["vendido", "vendido"]);
+  assert.deepEqual(state.items.map((i) => [i.stock, i.status]), [[0, "vendido"], [1, "disponible"]]);
 
-  // Un aviso repetido de Stripe no cambia nada
+  // Avisos repetidos de Stripe no restan dos veces ni cancelan
+  await webhook(hook("checkout.session.completed"));
   await webhook(hook("checkout.session.expired"));
   assert.equal(state.orders[0].status, "pagado");
+  assert.equal(state.items[1].stock, 1);
 });
 
-test("pago abandonado: la sesión caduca y las piezas vuelven a estar disponibles", async () => {
+test("pago abandonado: la sesión caduca y las unidades vuelven a estar a la venta", async () => {
   reset();
-  await checkout(post({ items: [A] }));
-  assert.equal(state.items[0].status, "reservado");
+  await checkout(post({ items: [A] }));                       // formato antiguo: lista de ids
+  assert.equal((await checkout(post({ items: [A] }))).status, 409);
   await webhook(hook("checkout.session.expired"));
   assert.equal(state.orders[0].status, "cancelado");
-  assert.equal(state.items[0].status, "disponible");
+  assert.equal(state.items[0].stock, 1);
+  assert.equal((await checkout(post({ items: [A] }))).status, 200);
 });
 
 test("cesta no válida", async () => {

@@ -1,5 +1,6 @@
 -- mhogarstore · esquema de la base de datos (Supabase / PostgreSQL)
 -- Se ejecuta una sola vez en Supabase: SQL Editor → pegar este archivo → Run.
+-- Después, ejecutar también supabase/migracion-diciembre.sql (marcas y stock).
 
 -- ---------------------------------------------------------------------------
 -- Tipos

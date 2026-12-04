@@ -258,6 +258,11 @@ dialog::backdrop { background: var(--overlay); }
 .line-item .mini svg { width: 70%; color: var(--drawing); }
 .line-item p { font-size: .9rem; }
 .line-item .remove { font-size: .8rem; color: var(--muted); }
+.qty { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.qty button[data-qty] { width: 30px; height: 30px; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; font-size: 1rem; line-height: 1; }
+.qty button[data-qty]:disabled { opacity: .35; cursor: default; }
+.qty span { min-width: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.qty .remove { margin-left: 10px; }
 .totals { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-variant-numeric: tabular-nums; padding-top: 6px; }
 .totals .big { font-family: var(--f-display); font-size: 1.5rem; }
 .muted { color: var(--muted); }
@@ -535,8 +540,8 @@ dialog::backdrop { background: var(--overlay); }
     { ref: "0135", title: "Estantería abierta de cinco baldas", cat: "muebles", art: "estanteria", price: 210, was: 260, cond: "bueno", size: "an 90 × fo 30 × al 180 cm", mat: "Haya", era: "Años 70", tone: 2, days: 14, desc: "Se entrega montada. Una balda con una mancha clara de agua en el fondo." },
     { ref: "0134", brand: "Sargadelos", title: "Vajilla de loza de 18 piezas", cat: "menaje", art: "vajilla", price: 60, cond: "bueno", size: "6 llanos, 6 hondos, 6 de postre", mat: "Loza de Sargadelos", era: "Años 80", tone: 4, days: 16, desc: "Dos platos con pequeños saltados en el borde. El resto perfecto." },
     { ref: "0132", title: "Cesta de mimbre con asas", cat: "cesteria", art: "cesta", price: 28, cond: "muy", size: "Ø 40 × al 30 cm", mat: "Mimbre", era: "Años 70", tone: 2, days: 2, desc: "Trenzado a mano, firme y sin roturas. Perfecta para leña o mantas." },
-    { ref: "0131", title: "Velas de cera de abeja (trío)", cat: "cereria", art: "vela", price: 18, cond: "nuevo", size: "al 10, 15 y 20 cm", mat: "Cera de abeja", era: "Actual", tone: 4, days: 3, desc: "Hechas a mano. Mecha de algodón y aroma suave a miel." },
-    { ref: "0133", title: "Cojines de lino lavado (pareja)", cat: "textil", art: "manta", price: 34, cond: "nuevo", size: "45 × 45 cm cada uno", mat: "Lino y relleno de plumón", era: "Actual", tone: 3, days: 18, desc: "Funda con cremallera oculta. Lavables a 30 °C." }
+    { ref: "0131", title: "Velas de cera de abeja (trío)", cat: "cereria", art: "vela", price: 18, stock: 6, cond: "nuevo", size: "al 10, 15 y 20 cm", mat: "Cera de abeja", era: "Actual", tone: 4, days: 3, desc: "Hechas a mano. Mecha de algodón y aroma suave a miel." },
+    { ref: "0133", title: "Cojines de lino lavado (pareja)", cat: "textil", art: "manta", price: 34, stock: 2, cond: "nuevo", size: "45 × 45 cm cada uno", mat: "Lino y relleno de plumón", era: "Actual", tone: 3, days: 18, desc: "Funda con cremallera oculta. Lavables a 30 °C." }
   ];
   ITEMS.forEach(function (it) { it.id = it.ref; it.date = daysAgo(it.days); it.photos = []; });
   if (LIVE) ITEMS = [];  // con la base de datos conectada, los ejemplos no se usan
@@ -557,7 +562,7 @@ dialog::backdrop { background: var(--overlay); }
       id: r.id, ref: r.ref, title: r.title, cat: r.category_id, art: ART_BY_CAT[r.category_id],
       price: r.price_cents / 100, was: r.was_price_cents ? r.was_price_cents / 100 : null,
       cond: r.condition, brand: r.brand || "", size: r.dimensions || "", mat: r.material || "", era: r.era || "", desc: r.description || "",
-      tone: (i % 4) + 1, days: days, date: r.created_at, sold: r.status === "vendido", reserved: r.status === "reservado",
+      tone: (i % 4) + 1, days: days, date: r.created_at, sold: r.status === "vendido", reserved: r.status === "reservado", stock: r.stock == null ? 1 : r.stock,
       photos: (r.photos || []).map(function (p) { return { src: photoUrl(p.path), alt: p.alt || r.title }; })
     };
   }
@@ -567,8 +572,7 @@ dialog::backdrop { background: var(--overlay); }
       return res.json();
     }).then(function (rows) {
       ITEMS = rows.map(fromRow);
-      cart = cart.filter(function (id) { var it = byId(id); return it && !it.sold; });
-      save("mh_cart_v1", cart);
+      fitCart();
     });
   }
   function subscribe(email, kind, itemId) {
@@ -580,7 +584,17 @@ dialog::backdrop { background: var(--overlay); }
   // ---------- Almacenamiento local (puede fallar en modo privado) ----------
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var cart = load("mh_cart_v1", []);
+  // Cesta: [{ id, qty }]. Se convierte la cesta antigua (lista de ids) si la hay.
+  var cart = load("mh_cart_v2", null) || load("mh_cart_v1", []).map(function (id) { return { id: id, qty: 1 }; });
+  function saveCart() { save("mh_cart_v2", cart); }
+  function inCartQty(id) { var l = cart.filter(function (x) { return x.id === id; })[0]; return l ? l.qty : 0; }
+  function maxQty(it) { return Math.max(0, Math.min(it.stock == null ? 1 : it.stock, 99)); }
+  // Quita lo agotado y ajusta las cantidades a las unidades que quedan.
+  function fitCart() {
+    cart = cart.map(function (l) { var it = byId(l.id); return it && !it.sold && !it.reserved ? { id: l.id, qty: Math.min(l.qty, maxQty(it)) } : null; })
+      .filter(function (l) { return l && l.qty > 0; });
+    saveCart();
+  }
   var favs = load("mh_favs_v1", []);
 
   // ---------- Utilidades ----------
@@ -612,11 +626,11 @@ dialog::backdrop { background: var(--overlay); }
 
   function card(it) {
     var fav = favs.indexOf(it.id) > -1;
-    var badge = it.sold ? '<span class="badge sold">Vendido</span>' : it.reserved ? '<span class="badge">Reservado</span>' : (it.days <= 3 ? '<span class="badge">Nuevo</span>' : (it.was ? '<span class="badge">Rebajado</span>' : ""));
+    var badge = it.sold ? '<span class="badge sold">Agotado</span>' : it.reserved ? '<span class="badge">Reservado</span>' : (it.days <= 3 ? '<span class="badge">Nuevo</span>' : (it.was ? '<span class="badge">Rebajado</span>' : ""));
     return '<article style="position:relative">' +
-      '<button class="card' + (it.sold ? " is-sold" : "") + '" data-open="' + it.id + '" aria-label="' + esc(it.title) + ', ' + (it.sold ? "vendido" : EUR.format(it.price)) + '">' +
+      '<button class="card' + (it.sold ? " is-sold" : "") + '" data-open="' + it.id + '" aria-label="' + esc(it.title) + ', ' + (it.sold ? "agotado" : EUR.format(it.price)) + '">' +
         '<div class="pic" style="' + tone(it) + '">' + pic(it) + badge + '</div>' +
-        '<div class="info"><h3>' + esc(it.title) + '</h3><span class="price">' + (it.sold ? '<span class="muted">Vendido</span>' : priceHtml(it)) + '</span>' +
+        '<div class="info"><h3>' + esc(it.title) + '</h3><span class="price">' + (it.sold ? '<span class="muted">Agotado</span>' : priceHtml(it)) + '</span>' +
         '<span class="sub">' + esc([it.era, it.size.split(" · ")[0]].filter(Boolean).join(" · ")) + '</span></div>' +
       '</button>' +
       '<button class="icon-btn fav" data-fav="' + it.id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Quitar de guardados" : "Guardar") + '" style="position:absolute;top:8px;right:8px">' +
@@ -686,7 +700,8 @@ dialog::backdrop { background: var(--overlay); }
 
   function renderCounts() {
     var c = $("#cartCount"), f = $("#favCount");
-    c.textContent = cart.length; c.hidden = !cart.length;
+    var n = cart.reduce(function (s, l) { return s + l.qty; }, 0);
+    c.textContent = n; c.hidden = !n;
     f.textContent = favs.length; f.hidden = !favs.length;
   }
 
@@ -727,20 +742,22 @@ dialog::backdrop { background: var(--overlay); }
   var dlg = $("#itemDlg");
   function openItem(id) {
     var it = byId(id); if (!it) return;
-    var inCart = cart.indexOf(it.id) > -1;
+    var inCart = inCartQty(it.id) > 0, left = maxQty(it) - inCartQty(it.id);
     var fav = favs.indexOf(it.id) > -1;
     var buy;
     if (it.sold) {
-      buy = '<div class="sold-box"><p><strong>Esta pieza ya se ha vendido.</strong> Déjanos tu correo y te avisamos si entra algo parecido.</p>' +
+      buy = '<div class="sold-box"><p><strong>Agotado por ahora.</strong> Déjanos tu correo y te avisamos cuando vuelva a haber unidades.</p>' +
         '<form id="alertForm"><label for="alertEmail" class="sr">Tu correo</label><input id="alertEmail" type="email" required placeholder="Tu correo electrónico"><button type="submit">Avisarme</button></form></div>';
     } else {
       buy = (BIG[it.cat] && !inCart ? '<label class="measure-note" for="measureOk"><input type="checkbox" id="measureOk"><span>He comprobado las medidas y la pieza cabe por puertas, escalera y ascensor. <span class="mono">' + esc(it.size) + '</span></span></label>' : "") +
         '<div class="actions">' +
-          (inCart ? '<button class="btn" id="goCart">Ver la cesta</button>' : it.reserved ? '<button class="btn" disabled>Reservada</button>' :
-            '<button class="btn" id="addCart"' + (BIG[it.cat] ? " disabled" : "") + '>Añadir a la cesta</button>') +
+          (it.reserved ? '<button class="btn" disabled>Reservado</button>' :
+            left > 0 ? '<button class="btn" id="addCart"' + (BIG[it.cat] && !inCart ? " disabled" : "") + '>' + (inCart ? "Añadir otra unidad" : "Añadir a la cesta") + '</button>' : "") +
+          (inCart ? '<button class="btn' + (left > 0 ? " btn-line" : "") + '" id="goCart">Ver la cesta (' + inCartQty(it.id) + ')</button>' : "") +
           '<button class="btn btn-line" id="dlgFav" aria-pressed="' + fav + '">' + (fav ? "Guardada" : "Guardar") + '</button>' +
         '</div>' +
-        (it.reserved ? '<p class="small"><strong>Alguien está pagando esta pieza ahora mismo.</strong> Si no completa la compra, vuelve a estar disponible en unos minutos.</p>' : "") +
+        (it.reserved ? '<p class="small"><strong>Alguien está pagando las últimas unidades ahora mismo.</strong> Si no completa la compra, vuelven a estar disponibles en unos minutos.</p>' :
+          maxQty(it) <= 3 ? '<p class="small">' + (maxQty(it) === 1 ? "Queda 1 unidad." : "Quedan " + maxQty(it) + " unidades.") + '</p>' : "") +
         '<p class="muted small">Pago seguro con tarjeta, Apple Pay o Google Pay. Recogida gratis en tienda o envío a domicilio.</p>';
     }
     dlg.innerHTML = '<div class="sheet">' +
@@ -754,7 +771,7 @@ dialog::backdrop { background: var(--overlay); }
         '<button class="icon-btn close" id="dlgClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
         '<p class="eyebrow">' + catName(it.cat) + ' · <span class="mono">Ref. ' + it.ref + '</span></p>' +
         '<h2 id="dlgTitle">' + esc(it.title) + '</h2>' +
-        '<p class="price">' + (it.sold ? '<span style="color:var(--sold)">Vendido</span>' : priceHtml(it)) + '</p>' +
+        '<p class="price">' + (it.sold ? '<span style="color:var(--sold)">Agotado</span>' : priceHtml(it)) + '</p>' +
         '<p class="desc">' + esc(it.desc) + '</p>' +
         '<dl class="specs">' +
           (it.size ? '<dt>Medidas</dt><dd class="mono">' + esc(it.size) + '</dd>' : "") +
@@ -780,7 +797,12 @@ dialog::backdrop { background: var(--overlay); }
       $("#gMain").classList.toggle("zoom", t.dataset.view === "zoom");
     }
     else if (t.id === "measureOk") $("#addCart").disabled = !t.checked;
-    else if (t.id === "addCart") { if (cart.indexOf(id) < 0) cart.push(id); save("mh_cart_v1", cart); renderCounts(); toast("Añadida a la cesta"); openItem(id); }
+    else if (t.id === "addCart") {
+      var it = byId(id), q = inCartQty(id);
+      if (q >= maxQty(it)) { toast("No quedan más unidades."); return; }
+      if (q) cart.forEach(function (l) { if (l.id === id) l.qty++; }); else cart.push({ id: id, qty: 1 });
+      saveCart(); renderCounts(); toast(q ? "Añadida otra unidad (" + (q + 1) + ")" : "Añadido a la cesta"); openItem(id);
+    }
     else if (t.id === "goCart") { dlg.close(); openCart(); }
     else if (t.id === "dlgFav") { toggleFav(id); openItem(id); }
   });
@@ -803,13 +825,13 @@ dialog::backdrop { background: var(--overlay); }
   var drawer = $("#drawer");
   var SHIP_FREE = CFG.shipFreeFrom != null ? CFG.shipFreeFrom : 80, SHIP = CFG.shipCost != null ? CFG.shipCost : 25;
   function openCart(step) {
-    var items = cart.map(byId).filter(Boolean);
-    var sub = items.reduce(function (s, x) { return s + x.price; }, 0);
+    var items = cart.map(function (l) { var it = byId(l.id); return it ? { it: it, qty: l.qty } : null; }).filter(Boolean);
+    var sub = items.reduce(function (s, x) { return s + x.it.price * x.qty; }, 0);
     var body;
     if (!items.length) {
       body = '<p class="muted">La cesta está vacía.</p><a class="btn btn-line" href="#tienda" data-closecart>Ver la tienda</a>';
     } else if (step === "send") {
-      var msg = "Hola, quiero comprar en mhogarstore:\n" + items.map(function (x) { return "· Ref. " + x.ref + " " + x.title + " (" + EUR.format(x.price) + ")"; }).join("\n") +
+      var msg = "Hola, quiero comprar en mhogarstore:\n" + items.map(function (x) { return "· " + (x.qty > 1 ? x.qty + " × " : "") + "Ref. " + x.it.ref + " " + x.it.title + " (" + EUR.format(x.it.price * x.qty) + ")"; }).join("\n") +
         "\nTotal: " + EUR.format(sub) + "\nEntrega: " + lastShip;
       body = '<p>' + (LIVE ? "Si prefieres pagar con Bizum o tienes dudas, envíanos este mensaje por WhatsApp." : "Vista de demostración: el pago con tarjeta se activa al conectar Stripe. Mientras tanto, el pedido se puede enviar por WhatsApp.") + '</p>' +
         '<div class="order-msg" id="orderMsg">' + esc(msg) + '</div>' +
@@ -817,10 +839,14 @@ dialog::backdrop { background: var(--overlay); }
         '<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/' + esc(CFG.whatsapp || "34600000000") + '?text=' + encodeURIComponent(msg) + '">Abrir WhatsApp</a></div>' +
         '<button class="link small" id="backCart">Volver a la cesta</button>';
     } else {
-      body = items.map(function (x) {
+      body = items.map(function (l) {
+        var x = l.it, max = maxQty(x);
         return '<div class="line-item"><div class="mini" style="' + tone(x) + '">' + pic(x) + '</div>' +
-          '<div><p>' + esc(x.title) + '</p><p class="mono muted">Ref. ' + x.ref + '</p><button class="link remove" data-remove="' + x.id + '">Quitar</button></div>' +
-          '<span style="font-variant-numeric:tabular-nums">' + EUR.format(x.price) + '</span></div>';
+          '<div><p>' + esc(x.title) + '</p><p class="mono muted">Ref. ' + x.ref + (l.qty > 1 ? ' · ' + EUR.format(x.price) + ' / ud.' : '') + '</p>' +
+          '<div class="qty"><button data-qty="-1" data-id="' + x.id + '" aria-label="Quitar una unidad de ' + esc(x.title) + '">−</button><span aria-live="polite">' + l.qty + '</span>' +
+          '<button data-qty="1" data-id="' + x.id + '" aria-label="Añadir una unidad de ' + esc(x.title) + '"' + (l.qty >= max ? " disabled" : "") + '>+</button>' +
+          '<button class="link remove" data-remove="' + x.id + '">Quitar</button></div></div>' +
+          '<span style="font-variant-numeric:tabular-nums">' + EUR.format(x.price * l.qty) + '</span></div>';
       }).join("") +
         '<label class="sel" for="shipSel" style="justify-content:space-between">Entrega <select id="shipSel"><option>Recogida en tienda</option><option>Envío a domicilio</option></select></label>' +
         '<div class="totals"><span class="muted">Subtotal</span><span>' + EUR.format(sub) + '</span>' +
@@ -849,9 +875,15 @@ dialog::backdrop { background: var(--overlay); }
   }
   drawer.addEventListener("change", function (e) { if (e.target.id === "shipSel") { lastShip = e.target.value; updateShip(); } });
   drawer.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-closecart], [data-remove], #checkout, #viaWhatsapp, #copyOrder, #backCart"); if (!t) return;
+    var t = e.target.closest("[data-closecart], [data-remove], [data-qty], #checkout, #viaWhatsapp, #copyOrder, #backCart"); if (!t) return;
     if (t.hasAttribute("data-closecart")) drawer.hidden = true;
-    else if (t.dataset.remove) { cart = cart.filter(function (x) { return x !== t.dataset.remove; }); save("mh_cart_v1", cart); renderCounts(); openCart(); }
+    else if (t.dataset.remove) { cart = cart.filter(function (x) { return x.id !== t.dataset.remove; }); saveCart(); renderCounts(); openCart(); }
+    else if (t.dataset.qty) {
+      var it = byId(t.dataset.id);
+      cart = cart.map(function (l) { return l.id === t.dataset.id ? { id: l.id, qty: Math.min(l.qty + +t.dataset.qty, it ? maxQty(it) : l.qty) } : l; })
+        .filter(function (l) { return l.qty > 0; });
+      saveCart(); renderCounts(); openCart();
+    }
     else if (t.id === "viaWhatsapp") openCart("send");
     else if (t.id === "checkout") pay(t);
     else if (t.id === "copyOrder") copy($("#orderMsg").textContent);
@@ -863,14 +895,13 @@ dialog::backdrop { background: var(--overlay); }
     if (!LIVE) return openCart("send");
     btn.disabled = true; btn.textContent = "Preparando el pago…";
     fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: cart, delivery: lastShip === "Envío a domicilio" ? "envio" : "recogida" }) })
+      body: JSON.stringify({ items: cart.map(function (l) { return { id: l.id, qty: l.qty }; }), delivery: lastShip === "Envío a domicilio" ? "envio" : "recogida" }) })
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, status: res.status, d: d }; }); })
       .then(function (r) {
         if (r.ok && r.d.url) { location.href = r.d.url; return; }
         if (r.status === 409 && r.d.unavailable) {
-          cart = cart.filter(function (id) { return r.d.unavailable.indexOf(id) < 0; }); save("mh_cart_v1", cart);
-          toast("Hemos quitado de la cesta las piezas que ya no están disponibles.");
-          return loadCatalog().then(function () { renderAll(); openCart(); });
+          toast("Han cambiado las unidades disponibles. Hemos ajustado tu cesta.");
+          return loadCatalog().then(function () { renderAll(); renderCounts(); openCart(); });
         }
         throw new Error(r.d.error || "Error");
       })
@@ -945,7 +976,7 @@ dialog::backdrop { background: var(--overlay); }
     loadCatalog().then(function () { renderAll(); }, function () {
       $("#grid").innerHTML = '<p class="loading">No hemos podido cargar el catálogo. Recarga la página en unos segundos.</p>';
     });
-  } else { duo(); renderAll(); }
+  } else { duo(); fitCart(); renderAll(); }
 })();
 </script>
 </body>
