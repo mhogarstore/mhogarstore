@@ -268,14 +268,12 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
           '<div class="fields">' +
             '<label class="f full" for="iTitle">Nombre<input id="iTitle" required maxlength="120" value="' + esc(it.title) + '" placeholder="Aparador de teca de tres puertas"></label>' +
             '<label class="f" for="iCat">Categoría' + sel("iCat", CATS.map(function (c) { return [c.id, c.name]; }), it.category_id) + '</label>' +
-            '<label class="f" for="iCond">Estado de la pieza' + sel("iCond", [["nuevo", "Como nuevo"], ["muy", "Muy buen estado"], ["bueno", "Buen estado, con marcas de uso"]], it.condition) + '</label>' +
             '<label class="f" for="iPrice">Precio (€)<input id="iPrice" required inputmode="decimal" value="' + fromCents(it.price_cents) + '" placeholder="420"></label>' +
             '<label class="f" for="iWas">Precio anterior (€), si está rebajada<input id="iWas" inputmode="decimal" value="' + fromCents(it.was_price_cents) + '"></label>' +
             '<label class="f full" for="iDim">Medidas<input id="iDim" value="' + esc(it.dimensions) + '" placeholder="an 180 × fo 45 × al 78 cm"></label>' +
             '<label class="f" for="iBrand">Marca<input id="iBrand" maxlength="60" value="' + esc(it.brand) + '" placeholder="Thonet"></label>' +
             '<label class="f" for="iMat">Material<input id="iMat" value="' + esc(it.material) + '" placeholder="Teca"></label>' +
-            '<label class="f" for="iEra">Época<input id="iEra" value="' + esc(it.era) + '" placeholder="Años 60"></label>' +
-            '<label class="f full" for="iDesc">Descripción<textarea id="iDesc" placeholder="Qué es, cómo está y qué marcas de uso tiene.">' + esc(it.description) + '</textarea></label>' +
+            '<label class="f full" for="iDesc">Descripción<textarea id="iDesc" placeholder="Qué es, materiales, medidas y cuidados.">' + esc(it.description) + '</textarea></label>' +
           '</div>' +
           '<div class="side">' +
             '<label class="f" for="iStatus">Visibilidad' + sel("iStatus", [["borrador", "Borrador (no se ve en la web)"], ["disponible", "Disponible a la venta"], ["vendido", "Vendida"]].concat(it.status === "reservado" ? [["reservado", "Reservada (pago en curso)"]] : []), it.status) + '</label>' +
@@ -345,9 +343,9 @@ main .wrap { padding-block: 32px 64px; display: flex; flex-direction: column; ga
     if (!price || isNaN(price) || price <= 0) return toast("Escribe un precio válido, por ejemplo 420 o 39,90.");
     if (was !== null && (isNaN(was) || was <= price)) return toast("El precio anterior tiene que ser mayor que el precio actual.");
     var row = {
-      title: $("#iTitle").value.trim(), category_id: $("#iCat").value, condition: $("#iCond").value,
+      title: $("#iTitle").value.trim(), category_id: $("#iCat").value, condition: "nuevo",
       price_cents: price, was_price_cents: was, dimensions: $("#iDim").value.trim() || null,
-      material: $("#iMat").value.trim() || null, era: $("#iEra").value.trim() || null,
+      material: $("#iMat").value.trim() || null, era: null,
       description: $("#iDesc").value.trim() || null, status: $("#iStatus").value
     };
     var brand = $("#iBrand").value.trim();

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>mhogarstore · Muebles y objetos de segunda mano</title>
-<meta name="description" content="mhogarstore · Muebles, lámparas y objetos de segunda mano seleccionados, revisados y listos para casa.">
+<title>mhogarstore · Muebles, decoración y objetos para el hogar</title>
+<meta name="description" content="mhogarstore · Muebles, iluminación, decoración y objetos para el hogar de firmas seleccionadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
@@ -343,7 +343,7 @@ dialog::backdrop { background: var(--overlay); }
 
 <main>
   <section class="duo" aria-label="Imágenes de la tienda">
-    <h1 class="sr">mhogarstore · Muebles y objetos de segunda mano</h1>
+    <h1 class="sr">mhogarstore · Muebles, decoración y objetos para el hogar</h1>
     <div class="wrap">
       <figure class="duo-pic" id="duoLeft"></figure>
       <figure class="duo-pic duo-slides" id="duoRight" aria-roledescription="carrusel"></figure>
@@ -381,14 +381,6 @@ dialog::backdrop { background: var(--overlay); }
       <div class="filters">
         <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
         <div class="right">
-          <label class="sel" for="cond">Estado
-            <select id="cond">
-              <option value="">Todos</option>
-              <option value="nuevo">Como nuevo</option>
-              <option value="muy">Muy buen estado</option>
-              <option value="bueno">Buen estado</option>
-            </select>
-          </label>
           <label class="sel" for="sort">Ordenar
             <select id="sort">
               <option value="new">Más recientes</option>
@@ -407,13 +399,13 @@ dialog::backdrop { background: var(--overlay); }
     <div class="wrap">
       <div>
         <p class="eyebrow" style="margin-bottom:10px">Nosotros</p>
-        <h2>Una casa también se hace con lo que ya existe</h2>
+        <h2>Piezas elegidas para vivir tu casa</h2>
       </div>
       <div>
-        <p class="lead">En mhogarstore buscamos muebles y objetos bien hechos que merecen otra casa. Menos prisa, menos residuo y más carácter en cada habitación.</p>
+        <p class="lead">En mhogarstore seleccionamos muebles, decoración y objetos de firmas que cuidan el diseño, los materiales y el oficio. Pocas piezas, bien escogidas, para una casa con carácter.</p>
         <div class="steps">
-          <div class="step"><h3>Elegimos</h3><p>Solo entra en tienda lo que nos llevaríamos a casa: buena madera, buenas proporciones y piezas que aguantan.</p></div>
-          <div class="step"><h3>Revisamos</h3><p>Limpiamos, ajustamos y, si hace falta, restauramos. Cada ficha dice el estado real y enseña las marcas de uso.</p></div>
+          <div class="step"><h3>Elegimos</h3><p>Trabajamos con marcas que admiramos: buenos materiales, buenas proporciones y piezas pensadas para durar.</p></div>
+          <div class="step"><h3>Te asesoramos</h3><p>Te ayudamos a acertar con medidas, colores y combinaciones, y revisamos cada pedido antes de que salga.</p></div>
           <div class="step"><h3>Te lo llevamos</h3><p>Recógelo en tienda o te lo llevamos a casa. Antes de enviarte un mueble grande, confirmamos contigo las medidas.</p></div>
         </div>
       </div>
@@ -471,7 +463,7 @@ dialog::backdrop { background: var(--overlay); }
 
 <footer>
   <div class="wrap">
-    <span>© 2026 mhogarstore · Muebles y objetos de segunda mano</span>
+    <span>© 2026 mhogarstore · Muebles, decoración y objetos para el hogar</span>
     <nav aria-label="Pie"><a href="#tienda">Shop</a><a href="#nosotros">About</a><a href="#real-estate">Real Estate Boutique</a><a href="#visitanos">Contacto</a><span>Envíos y devoluciones</span></nav>
   </div>
 </footer>
@@ -521,17 +513,16 @@ dialog::backdrop { background: var(--overlay); }
   var CFG = window.MHOGAR || {};
   var LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
   var ART_BY_CAT = { muebles: "aparador", iluminacion: "lampara", decoracion: "jarron", menaje: "vajilla", textil: "manta", cesteria: "cesta", cereria: "vela" };
-  var CONDS = { nuevo: "Como nuevo", muy: "Muy buen estado", bueno: "Buen estado, con marcas de uso" };
   var BIG = { muebles: true };
   function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); }
 
   var ITEMS = [
-    { ref: "0148", brand: "G-Plan", title: "Aparador de teca de tres puertas", cat: "muebles", art: "aparador", price: 420, cond: "muy", size: "an 180 × fo 45 × al 78 cm", mat: "Teca y chapa de teca", era: "Años 60", tone: 3, days: 0, desc: "Aparador escandinavo con tiradores tallados en la propia madera. Interior con balda regulable. Una pequeña marca en la tapa, tratada con aceite." },
+    { ref: "0148", brand: "G-Plan", title: "Aparador de teca de tres puertas", cat: "muebles", art: "aparador", price: 420, cond: "muy", size: "an 180 × fo 45 × al 78 cm", mat: "Teca y chapa de teca", era: "Años 60", tone: 3, days: 0, desc: "Aparador escandinavo con tiradores tallados en la propia madera. Interior con balda regulable. Acabado al aceite." },
     { ref: "0147", title: "Lámpara de pie de latón", cat: "iluminacion", art: "lampara", price: 135, cond: "muy", size: "al 160 cm · Ø pantalla 38 cm", mat: "Latón y lino", era: "Años 70", tone: 1, days: 1, desc: "Pantalla de lino nueva y cableado revisado por un electricista. Casquillo E27." },
-    { ref: "0146", brand: "Thonet", title: "Silla de bistró de madera curvada", cat: "muebles", art: "silla", price: 65, was: 85, cond: "bueno", size: "an 42 × fo 50 × al 86 cm · asiento a 46 cm", mat: "Haya curvada y rejilla", era: "Años 50", tone: 2, days: 1, desc: "Rejilla del asiento rehecha a mano. Tiene marcas de uso en las patas que hemos querido conservar." },
+    { ref: "0146", brand: "Thonet", title: "Silla de bistró de madera curvada", cat: "muebles", art: "silla", price: 65, was: 85, cond: "bueno", size: "an 42 × fo 50 × al 86 cm · asiento a 46 cm", mat: "Haya curvada y rejilla", era: "Años 50", tone: 2, days: 1, desc: "Madera de haya curvada al vapor y asiento de rejilla tejida a mano." },
     { ref: "0145", title: "Jarrón de cerámica esmaltada", cat: "decoracion", art: "jarron", price: 38, cond: "nuevo", size: "al 32 × Ø 18 cm", mat: "Cerámica de Manises", era: "Años 80", tone: 4, days: 2, desc: "Esmalte verde con chorreado irregular. Sin desconchones." },
     { ref: "0144", title: "Butaca tapizada en bouclé", cat: "muebles", art: "butaca", price: 290, cond: "muy", size: "an 78 × fo 74 × al 72 cm", mat: "Estructura de pino, tapizado nuevo", era: "Años 60", tone: 1, days: 3, desc: "Retapizada en bouclé crudo con espuma nueva. Estructura sólida, sin holguras." },
-    { ref: "0143", title: "Cómoda de cuatro cajones", cat: "muebles", art: "comoda", price: 240, cond: "bueno", size: "an 90 × fo 46 × al 104 cm", mat: "Pino macizo", era: "Años 40", tone: 3, days: 4, desc: "Cajones con guías de madera que corren bien. Lijada y encerada. Se aprecian marcas antiguas en los laterales." },
+    { ref: "0143", title: "Cómoda de cuatro cajones", cat: "muebles", art: "comoda", price: 240, cond: "bueno", size: "an 90 × fo 46 × al 104 cm", mat: "Pino macizo", era: "Años 40", tone: 3, days: 4, desc: "Cajones con guías de madera. Acabado encerado." },
     { ref: "0142", title: "Espejo ovalado con marco dorado", cat: "decoracion", art: "espejo", price: 95, cond: "muy", size: "an 52 × al 78 cm", mat: "Madera dorada y luna biselada", era: "Principios s. XX", tone: 2, days: 5, desc: "Luna original con ligera pátina en el borde inferior. Marco consolidado. Lleva colgador nuevo." },
     { ref: "0141", brand: "Fase", title: "Lámpara de sobremesa de cerámica", cat: "iluminacion", art: "lamparita", price: 58, cond: "nuevo", size: "al 48 cm · Ø pantalla 30 cm", mat: "Cerámica y algodón", era: "Años 70", tone: 4, days: 6, desc: "Base de cerámica color arena. Pantalla de algodón nueva. Interruptor en el cable." },
     { ref: "0140", title: "Mesa de comedor de roble", cat: "muebles", art: "mesa", price: 380, cond: "bueno", size: "an 160 × fo 85 × al 75 cm", mat: "Roble macizo", era: "Años 50", tone: 1, days: 8, desc: "Caben seis personas. Tablero lijado y barnizado al agua. Las patas tienen golpes de uso, todo estable.", sold: true },
@@ -748,7 +739,7 @@ dialog::backdrop { background: var(--overlay); }
           '<button class="btn btn-line" id="dlgFav" aria-pressed="' + fav + '">' + (fav ? "Guardada" : "Guardar") + '</button>' +
         '</div>' +
         (it.reserved ? '<p class="small"><strong>Alguien está pagando esta pieza ahora mismo.</strong> Si no completa la compra, vuelve a estar disponible en unos minutos.</p>' : "") +
-        '<p class="muted small">Pieza única. Pago seguro con tarjeta, Apple Pay o Google Pay. Recogida gratis en tienda o envío a domicilio.</p>';
+        '<p class="muted small">Pago seguro con tarjeta, Apple Pay o Google Pay. Recogida gratis en tienda o envío a domicilio.</p>';
     }
     dlg.innerHTML = '<div class="sheet">' +
       '<div class="gallery"><div class="main" id="gMain" style="' + tone(it) + '">' + pic(it) + '</div>' +
@@ -763,11 +754,11 @@ dialog::backdrop { background: var(--overlay); }
         '<h2 id="dlgTitle">' + esc(it.title) + '</h2>' +
         '<p class="price">' + (it.sold ? '<span style="color:var(--sold)">Vendido</span>' : priceHtml(it)) + '</p>' +
         '<p class="desc">' + esc(it.desc) + '</p>' +
-        '<dl class="specs"><dt>Estado</dt><dd>' + CONDS[it.cond] + '</dd>' +
+        '<dl class="specs">' +
           (it.size ? '<dt>Medidas</dt><dd class="mono">' + esc(it.size) + '</dd>' : "") +
           (it.brand ? '<dt>Marca</dt><dd>' + esc(it.brand) + '</dd>' : "") +
           (it.mat ? '<dt>Material</dt><dd>' + esc(it.mat) + '</dd>' : "") +
-          (it.era ? '<dt>Época</dt><dd>' + esc(it.era) + '</dd>' : "") + '</dl>' +
+          '</dl>' +
         buy +
       '</div></div>';
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
@@ -895,10 +886,9 @@ dialog::backdrop { background: var(--overlay); }
     else if (t.dataset.brand != null) { state.brand = t.dataset.brand; state.cat = ""; state.onlyFavs = false; renderGrid(); $("#tienda").scrollIntoView(); }
     else if (t.dataset.cat != null) { state.cat = t.dataset.cat; state.onlyFavs = false; renderGrid(); $("#tienda").scrollIntoView(); }
     else if (t.dataset.chip != null) { if (t.dataset.chip !== "__favs") { state.cat = t.dataset.chip; state.onlyFavs = false; } renderGrid(); }
-    else if (t.id === "clearF") { state = { cat: "", brand: "", cond: "", sort: state.sort, avail: false, q: "", onlyFavs: false }; $("#cond").value = ""; $("#avail").checked = false; $("#q").value = ""; renderGrid(); }
+    else if (t.id === "clearF") { state = { cat: "", brand: "", cond: "", sort: state.sort, avail: false, q: "", onlyFavs: false }; $("#avail").checked = false; $("#q").value = ""; renderGrid(); }
     else if (t.dataset.copy) copy(t.dataset.copy);
   });
-  $("#cond").addEventListener("change", function (e) { state.cond = e.target.value; renderGrid(); });
   $("#sort").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
   $("#avail").addEventListener("change", function (e) { state.avail = e.target.checked; renderGrid(); });
   $("#q").addEventListener("input", function (e) { state.q = e.target.value.trim(); state.onlyFavs = false; renderGrid(); });
@@ -917,7 +907,7 @@ dialog::backdrop { background: var(--overlay); }
     $("#mobileNav").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false");
     $("#searchbar").hidden = true; $("#searchBtn").setAttribute("aria-expanded", "false");
     state = { cat: "", brand: "", cond: "", sort: state.sort, avail: false, q: "", onlyFavs: false };
-    $("#cond").value = ""; $("#avail").checked = false; $("#q").value = "";
+    $("#avail").checked = false; $("#q").value = "";
     renderGrid();
     if (location.hash || location.search) history.replaceState(null, "", "/");
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

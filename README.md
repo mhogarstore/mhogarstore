@@ -1,6 +1,6 @@
 # mhogarstore · tienda online
 
-Web de mhogarstore, tienda de muebles y objetos de segunda mano. Cada pieza es única: cuando alguien la paga, se marca como vendida sola.
+Web de mhogarstore, tienda de muebles, decoración y objetos para el hogar. Cada ficha es una unidad: cuando alguien la paga, se marca como vendida sola.
 
 ## Cómo está hecha
 
