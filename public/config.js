@@ -35,7 +35,7 @@ window.MHOGAR = {
       filosofia: "Sombreros y bolsos hechos a mano en Gata de Gorgos (Alicante) desde 1920. Más de cien años trenzando fibras naturales como la paja de trigo, con materias primas locales y un diseño sostenible que une tradición, arquitectura y naturaleza." },
     { nombre: "Vical", logo: "https://www.vicalhome.com/modules/nux_lateralHeaderMenu/views/img/logo-vical.svg",
       filosofia: "Muebles artesanales nacidos en 1950 entre el mimbre, la madera y la cestería, en l'Olleria (Valencia). Buscan la belleza en lo imperfecto y lo sencillo, y la mitad de lo que crean nace de reutilizar y transformar muebles y maderas que tuvieron otra vida." },
-    { nombre: "Pomax", logo: "https://pomax.com/cdn/shop/files/Pomax_logo-zondertagline_black.png?width=600",
+    { nombre: "Pomax", logo: "img/marcas/pomax.png",
       filosofia: "Empresa familiar belga que crea colecciones desde 1993. Creen que una casa cuenta la historia de quienes la habitan, por eso hacen piezas auténticas, no perfectas, con materiales honestos y naturales pensados para durar generaciones." },
     { nombre: "Tine K Home", logo: "https://www.tinekhome.com/static/svg/tinekhome_logo_black.6eb36af44dd9.svg",
       filosofia: "Diseño danés fundado en 1999 por Tine Kjeldsen y Jacob Fossum. Piezas naturales y hechas a mano en talleres artesanos, de líneas limpias y colecciones atemporales donde mandan el color y el material, muchas veces reciclado o recuperado." },
