@@ -20,5 +20,10 @@ window.MHOGAR = {
       { src: "img/inicio/derecha-3-1600.jpg", srcset: "img/inicio/derecha-3-800.jpg 800w, img/inicio/derecha-3-1200.jpg 1200w, img/inicio/derecha-3-1600.jpg 1600w, img/inicio/derecha-3-2400.jpg 2400w" }
     ],
     segundos: 5             // tiempo que se ve cada foto
-  }
+  },
+  // Sección Marcas: tarjetas en este orden. El logo va en public/img/marcas/.
+  // El nombre tiene que coincidir con el campo "Marca" de las piezas para poder filtrar.
+  // Ejemplo: { nombre: "Thonet", logo: "img/marcas/thonet.png", filosofia: "Dos o tres frases." },
+  marcas: [
+  ]
 };
