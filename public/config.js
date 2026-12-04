@@ -23,7 +23,8 @@ window.MHOGAR = {
   },
   // Sección Marcas: tarjetas en este orden. El logo va en public/img/marcas/.
   // El nombre tiene que coincidir con el campo "Marca" de las piezas para poder filtrar.
-  // Ejemplo: { nombre: "Thonet", logo: "img/marcas/thonet.png", filosofia: "Dos o tres frases." },
+  // Ejemplo: { nombre: "Thonet", logo: "img/marcas/thonet.png", filosofia: "Dos o tres frases.", imagenes: ["img/marcas/thonet-1.jpg", "img/marcas/thonet-2.jpg"] },
+  // imagenes: hasta 3 fotos que se ven debajo del texto.
   marcas: [
     { nombre: "Vila Hermanos", logo: "img/marcas/vila-hermanos.svg",
       filosofia: "Perfumistas del hogar desde 1884. Crean fragancias propias para velas decorativas, difusores y sprays de ambiente, elaborados con materias nobles y naturales y con una tradición de calidad que pasa de generación en generación." },

@@ -139,11 +139,14 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 .bcard-logo span { font-family: var(--f-display); font-size: 1.6rem; color: #0c0c0b; }
 .bcard h3 { margin: 0; font-family: var(--f-display); font-weight: 300; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -.01em; }
 .bcard-txt { margin: 0; color: var(--muted); line-height: 1.6; font-size: clamp(.9rem, 1.15vw, 1rem); flex: 1; overflow: auto; }
+.bcard-pics { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.bcard-pics img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; background: var(--line); }
+.bcard:has(.bcard-pics) .bcard-txt { flex: none; }
 .bcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; font-size: .88rem; }
 .bcard-foot button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .bcard-foot .muted { font-family: var(--f-mono); font-size: .72rem; }
 .brand-list > .muted { grid-column: 1 / -1; }
-@media (max-width: 720px) { .brand-list { grid-template-columns: 1fr; } .bcard { aspect-ratio: auto; min-height: 0; } }
+@media (max-width: 720px) { .brand-list { grid-template-columns: 1fr; } .bcard { aspect-ratio: auto; min-height: 0; } .bcard-pics { flex: none; height: 200px; } }
 
 /* Tarjetas de pieza */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 44px 24px; }
@@ -652,6 +655,7 @@ dialog::backdrop { background: var(--overlay); }
         '<div class="bcard-head"><div class="bcard-logo">' + (m.logo ? '<img src="' + esc(m.logo) + '" alt="Logo de ' + esc(m.nombre) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span aria-hidden=&quot;true&quot;>' + esc(m.nombre.charAt(0)) + '</span>\'">' : '<span aria-hidden="true">' + esc(m.nombre.charAt(0)) + '</span>') + '</div>' +
         '<h3>' + esc(m.nombre) + '</h3></div>' +
         '<p class="bcard-txt">' + esc(m.filosofia || "") + '</p>' +
+        ((m.imagenes && m.imagenes.length) ? '<div class="bcard-pics">' + m.imagenes.slice(0, 3).map(function (src) { return '<img src="' + esc(src) + '" alt="" loading="lazy">'; }).join("") + '</div>' : "") +
         (n ? '<div class="bcard-foot"><button data-brand="' + esc(m.nombre) + '">Ver sus piezas</button><span class="muted">' + n + (n === 1 ? ' pieza' : ' piezas') + '</span></div>' : "") +
         '</article>';
     }).join("") : '<p class="muted">Muy pronto verás aquí las marcas de nuestras piezas.</p>';
