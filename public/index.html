@@ -134,7 +134,7 @@ section.block .wrap { padding-block: clamp(56px, 8vw, 104px); }
 .brand-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .bcard { aspect-ratio: 1 / 1; background: var(--surface); border: 1px solid var(--line); padding: clamp(20px, 3.4vw, 44px); display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
 .bcard-head { display: flex; align-items: center; gap: 18px; }
-.bcard-logo { flex: none; width: clamp(56px, 7vw, 88px); aspect-ratio: 1; background: #f4f3ee; display: grid; place-items: center; padding: 10px; }
+.bcard-logo { flex: none; width: clamp(104px, 12vw, 160px); height: clamp(56px, 6vw, 76px); background: #f4f3ee; display: grid; place-items: center; padding: 10px 14px; }
 .bcard-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 .bcard-logo span { font-family: var(--f-display); font-size: 1.6rem; color: #0c0c0b; }
 .bcard h3 { margin: 0; font-family: var(--f-display); font-weight: 300; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -.01em; }
@@ -649,10 +649,10 @@ dialog::backdrop { background: var(--overlay); }
     $("#brandList").innerHTML = list.length ? list.map(function (m) {
       var n = counts[m.nombre] || 0;
       return '<article class="bcard">' +
-        '<div class="bcard-head"><div class="bcard-logo">' + (m.logo ? '<img src="' + esc(m.logo) + '" alt="Logo de ' + esc(m.nombre) + '" loading="lazy">' : '<span aria-hidden="true">' + esc(m.nombre.charAt(0)) + '</span>') + '</div>' +
+        '<div class="bcard-head"><div class="bcard-logo">' + (m.logo ? '<img src="' + esc(m.logo) + '" alt="Logo de ' + esc(m.nombre) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span aria-hidden=&quot;true&quot;>' + esc(m.nombre.charAt(0)) + '</span>\'">' : '<span aria-hidden="true">' + esc(m.nombre.charAt(0)) + '</span>') + '</div>' +
         '<h3>' + esc(m.nombre) + '</h3></div>' +
         '<p class="bcard-txt">' + esc(m.filosofia || "") + '</p>' +
-        '<div class="bcard-foot">' + (n ? '<button data-brand="' + esc(m.nombre) + '">Ver sus piezas</button><span class="muted">' + n + (n === 1 ? ' pieza' : ' piezas') + '</span>' : '<span class="muted">Sin piezas ahora mismo</span>') + '</div>' +
+        (n ? '<div class="bcard-foot"><button data-brand="' + esc(m.nombre) + '">Ver sus piezas</button><span class="muted">' + n + (n === 1 ? ' pieza' : ' piezas') + '</span></div>' : "") +
         '</article>';
     }).join("") : '<p class="muted">Muy pronto verás aquí las marcas de nuestras piezas.</p>';
   }

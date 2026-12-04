@@ -25,5 +25,21 @@ window.MHOGAR = {
   // El nombre tiene que coincidir con el campo "Marca" de las piezas para poder filtrar.
   // Ejemplo: { nombre: "Thonet", logo: "img/marcas/thonet.png", filosofia: "Dos o tres frases." },
   marcas: [
+    { nombre: "Vila Hermanos", logo: "",
+      filosofia: "" },
+    { nombre: "Cerabella", logo: "https://cerabella.com/wp-content/uploads/2017/04/logo-cerabella.png",
+      filosofia: "Velas hechas en Barcelona desde 1862. Lo que empezó como un pequeño obrador de cirios en el Raval sigue, cinco generaciones después, en manos de la misma familia. Su oficio es manual y pausado, y cada vela se cuida en forma, color y perfume." },
+    { nombre: "Maison de Vacances", logo: "https://www.maisondevacances.com/wp-content/uploads/2020/01/logo-mdv-150x150.png",
+      filosofia: "Decoración, iluminación y ropa de mesa con el espíritu de una casa de vacaciones. Colecciones como Smart & Boho o Gypset mezclan color, textura y un aire bohemio y relajado." },
+    { nombre: "Zahati", logo: "https://zahati.com/cdn/shop/files/LOGO_ZAHATI2.svg",
+      filosofia: "Sombreros y bolsos hechos a mano en Gata de Gorgos (Alicante) desde 1920. Más de cien años trenzando fibras naturales como la paja de trigo, con materias primas locales y un diseño sostenible que une tradición, arquitectura y naturaleza." },
+    { nombre: "Vical", logo: "https://www.vicalhome.com/modules/nux_lateralHeaderMenu/views/img/logo-vical.svg",
+      filosofia: "Muebles artesanales nacidos en 1950 entre el mimbre, la madera y la cestería, en l'Olleria (Valencia). Buscan la belleza en lo imperfecto y lo sencillo, y la mitad de lo que crean nace de reutilizar y transformar muebles y maderas que tuvieron otra vida." },
+    { nombre: "Pomax", logo: "https://pomax.com/cdn/shop/files/Pomax_logo-zondertagline_black.png?width=600",
+      filosofia: "Empresa familiar belga que crea colecciones desde 1993. Creen que una casa cuenta la historia de quienes la habitan, por eso hacen piezas auténticas, no perfectas, con materiales honestos y naturales pensados para durar generaciones." },
+    { nombre: "Tine K Home", logo: "https://www.tinekhome.com/static/svg/tinekhome_logo_black.6eb36af44dd9.svg",
+      filosofia: "Diseño danés fundado en 1999 por Tine Kjeldsen y Jacob Fossum. Piezas naturales y hechas a mano en talleres artesanos, de líneas limpias y colecciones atemporales donde mandan el color y el material, muchas veces reciclado o recuperado." },
+    { nombre: "Costa Nova", logo: "https://es.costanova.com/cdn/shop/files/logo-costanova_1.svg",
+      filosofia: "Vajilla de gres fino hecha en Portugal, en la tradición cerámica europea. Celebran la vida alrededor de la mesa con piezas elegantes pensadas para pasar de generación en generación, y con su Ecogres® aprovechan excedentes cerámicos para ser más sostenibles." }
   ]
 };
