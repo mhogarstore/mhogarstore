@@ -17,7 +17,12 @@ window.MHOGAR = {
     derecha: [              // fotos que van cambiando, en este orden
       { src: "img/inicio/derecha-1-1600.jpg", srcset: "img/inicio/derecha-1-800.jpg 800w, img/inicio/derecha-1-1200.jpg 1200w, img/inicio/derecha-1-1600.jpg 1600w, img/inicio/derecha-1-2400.jpg 2400w" },
       { src: "img/inicio/derecha-2-1600.jpg", srcset: "img/inicio/derecha-2-800.jpg 800w, img/inicio/derecha-2-1200.jpg 1200w, img/inicio/derecha-2-1600.jpg 1600w, img/inicio/derecha-2-2400.jpg 2400w" },
-      { src: "img/inicio/derecha-3-1600.jpg", srcset: "img/inicio/derecha-3-800.jpg 800w, img/inicio/derecha-3-1200.jpg 1200w, img/inicio/derecha-3-1600.jpg 1600w, img/inicio/derecha-3-2400.jpg 2400w" }
+      { src: "img/inicio/derecha-3-1600.jpg", srcset: "img/inicio/derecha-3-800.jpg 800w, img/inicio/derecha-3-1200.jpg 1200w, img/inicio/derecha-3-1600.jpg 1600w, img/inicio/derecha-3-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-4-1600.jpg", srcset: "img/inicio/derecha-4-800.jpg 800w, img/inicio/derecha-4-1200.jpg 1200w, img/inicio/derecha-4-1600.jpg 1600w, img/inicio/derecha-4-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-5-1600.jpg", srcset: "img/inicio/derecha-5-800.jpg 800w, img/inicio/derecha-5-1200.jpg 1200w, img/inicio/derecha-5-1600.jpg 1600w, img/inicio/derecha-5-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-6-1600.jpg", srcset: "img/inicio/derecha-6-800.jpg 800w, img/inicio/derecha-6-1200.jpg 1200w, img/inicio/derecha-6-1600.jpg 1600w, img/inicio/derecha-6-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-7-1600.jpg", srcset: "img/inicio/derecha-7-800.jpg 800w, img/inicio/derecha-7-1200.jpg 1200w, img/inicio/derecha-7-1600.jpg 1600w, img/inicio/derecha-7-2400.jpg 2400w" },
+      { src: "img/inicio/derecha-8-1600.jpg", srcset: "img/inicio/derecha-8-800.jpg 800w, img/inicio/derecha-8-1200.jpg 1200w, img/inicio/derecha-8-1600.jpg 1600w, img/inicio/derecha-8-2400.jpg 2400w" }
     ],
     segundos: 5             // tiempo que se ve cada foto
   },
