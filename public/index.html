@@ -70,6 +70,8 @@ header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; 
 .nav a:hover { color: var(--ink); }
 .brand { font-family: var(--f-display); font-size: 1.7rem; font-weight: 400; text-decoration: none; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
 .brand em { font-style: italic; font-weight: 300; color: var(--muted); }
+.brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand-badge { width: 44px; height: 44px; flex: none; display: block; }
 .tools { display: flex; justify-content: flex-end; gap: 6px; }
 .icon-btn { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--ink); }
 .icon-btn svg { width: 20px; height: 20px; }
@@ -279,7 +281,7 @@ dialog::backdrop { background: var(--overlay); }
   .filters .right { margin-left: 0; }
 }
 @media (max-width: 520px) {
-  .brand { font-size: 1.4rem; }
+  .brand { font-size: 1.4rem; } .brand-badge { width: 34px; height: 34px; } .brand { gap: 8px; }
   .step { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .cats-band .wrap { justify-content: flex-start; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; }
@@ -294,7 +296,7 @@ dialog::backdrop { background: var(--overlay); }
 
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="/" id="homeLink" aria-label="mhogarstore, ir al inicio">mhogar<em>store</em></a>
+    <a class="brand" href="/" id="homeLink" aria-label="mhogarstore, ir al inicio"><span>mhogar<em>store</em></span><img class="brand-badge" src="img/store-by-mhogar.png" alt="" width="44" height="44"></a>
     <div class="navwrap">
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
